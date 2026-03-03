@@ -14,7 +14,7 @@
 /coverage
 
 # next.js
-/.next/
+# /.next/ — included intentionally; build locally and push for low-compute server deploys
 /out/
 
 # production

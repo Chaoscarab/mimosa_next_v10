@@ -1,0 +1,14 @@
+{
+  "/_global-error/page": "/_global-error",
+  "/_not-found/page": "/_not-found",
+  "/api/auth/[...nextauth]/route": "/api/auth/[...nextauth]",
+  "/api/auth/socket-token/route": "/api/auth/socket-token",
+  "/api/unipile/hosted-auth/route": "/api/unipile/hosted-auth",
+  "/api/workspaces/route": "/api/workspaces",
+  "/auth/signin/page": "/auth/signin",
+  "/auth/signup/page": "/auth/signup",
+  "/favicon.ico/route": "/favicon.ico",
+  "/page": "/",
+  "/workspace/[id]/page": "/workspace/[id]",
+  "/workspace/create/page": "/workspace/create"
+}

@@ -1,0 +1,3 @@
+{
+  "/api/auth/socket-token/route": "app/api/auth/socket-token/route.js"
+}

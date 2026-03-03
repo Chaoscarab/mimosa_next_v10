@@ -1,0 +1,35 @@
+{
+  "node": {
+    "40d88ed0d0298b2ee62d41d4fa24146c5f1623441c": {
+      "workers": {
+        "app/workspace/[id]/page": {
+          "moduleId": 44451,
+          "async": false,
+          "exportedName": "saltAndHash",
+          "filename": "global_actions/auth/saltAndHash.ts"
+        }
+      },
+      "layer": {
+        "app/workspace/[id]/page": "rsc"
+      },
+      "exportedName": "saltAndHash",
+      "filename": "global_actions/auth/saltAndHash.ts"
+    },
+    "60e9057a21be5b99228f9d45038822a762091ad73d": {
+      "workers": {
+        "app/workspace/[id]/page": {
+          "moduleId": 44451,
+          "async": false,
+          "exportedName": "verifyPassword",
+          "filename": "global_actions/auth/saltAndHash.ts"
+        }
+      },
+      "layer": {
+        "app/workspace/[id]/page": "rsc"
+      },
+      "exportedName": "verifyPassword",
+      "filename": "global_actions/auth/saltAndHash.ts"
+    }
+  },
+  "edge": {}
+}

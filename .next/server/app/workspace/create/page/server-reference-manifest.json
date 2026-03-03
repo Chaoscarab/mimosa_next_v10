@@ -1,0 +1,80 @@
+{
+  "node": {
+    "40d88ed0d0298b2ee62d41d4fa24146c5f1623441c": {
+      "workers": {
+        "app/workspace/create/page": {
+          "moduleId": 33881,
+          "async": true,
+          "exportedName": "saltAndHash",
+          "filename": "global_actions/auth/saltAndHash.ts"
+        }
+      },
+      "layer": {
+        "app/workspace/create/page": "rsc"
+      },
+      "exportedName": "saltAndHash",
+      "filename": "global_actions/auth/saltAndHash.ts"
+    },
+    "60e9057a21be5b99228f9d45038822a762091ad73d": {
+      "workers": {
+        "app/workspace/create/page": {
+          "moduleId": 33881,
+          "async": true,
+          "exportedName": "verifyPassword",
+          "filename": "global_actions/auth/saltAndHash.ts"
+        }
+      },
+      "layer": {
+        "app/workspace/create/page": "rsc"
+      },
+      "exportedName": "verifyPassword",
+      "filename": "global_actions/auth/saltAndHash.ts"
+    },
+    "404fb89641e15b0b5bd1ea84be934d7ee8b526822e": {
+      "workers": {
+        "app/workspace/create/page": {
+          "moduleId": 33881,
+          "async": true,
+          "exportedName": "createWorkspace",
+          "filename": "global_actions/database/workspaceCRUD.ts"
+        }
+      },
+      "layer": {
+        "app/workspace/create/page": "action-browser"
+      },
+      "exportedName": "createWorkspace",
+      "filename": "global_actions/database/workspaceCRUD.ts"
+    },
+    "6047430742290a5a771aff74ec4dacc1a9dc05c938": {
+      "workers": {
+        "app/workspace/create/page": {
+          "moduleId": 33881,
+          "async": true,
+          "exportedName": "addUserToWorkspace",
+          "filename": "global_actions/database/workspaceCRUD.ts"
+        }
+      },
+      "layer": {
+        "app/workspace/create/page": "action-browser"
+      },
+      "exportedName": "addUserToWorkspace",
+      "filename": "global_actions/database/workspaceCRUD.ts"
+    },
+    "00ab5e99a426c240afd69bd46112ec8d809a062ebd": {
+      "workers": {
+        "app/workspace/create/page": {
+          "moduleId": 33881,
+          "async": true,
+          "exportedName": "logout",
+          "filename": "global_actions/auth/auth.ts"
+        }
+      },
+      "layer": {
+        "app/workspace/create/page": "action-browser"
+      },
+      "exportedName": "logout",
+      "filename": "global_actions/auth/auth.ts"
+    }
+  },
+  "edge": {}
+}

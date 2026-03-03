@@ -1,0 +1,170 @@
+{
+  "node": {
+    "40d88ed0d0298b2ee62d41d4fa24146c5f1623441c": {
+      "workers": {
+        "app/page": {
+          "moduleId": 23846,
+          "async": true,
+          "exportedName": "saltAndHash",
+          "filename": "global_actions/auth/saltAndHash.ts"
+        }
+      },
+      "layer": {
+        "app/page": "rsc"
+      },
+      "exportedName": "saltAndHash",
+      "filename": "global_actions/auth/saltAndHash.ts"
+    },
+    "60e9057a21be5b99228f9d45038822a762091ad73d": {
+      "workers": {
+        "app/page": {
+          "moduleId": 23846,
+          "async": true,
+          "exportedName": "verifyPassword",
+          "filename": "global_actions/auth/saltAndHash.ts"
+        }
+      },
+      "layer": {
+        "app/page": "rsc"
+      },
+      "exportedName": "verifyPassword",
+      "filename": "global_actions/auth/saltAndHash.ts"
+    },
+    "00ab5e99a426c240afd69bd46112ec8d809a062ebd": {
+      "workers": {
+        "app/page": {
+          "moduleId": 23846,
+          "async": true,
+          "exportedName": "logout",
+          "filename": "global_actions/auth/auth.ts"
+        }
+      },
+      "layer": {
+        "app/page": "action-browser"
+      },
+      "exportedName": "logout",
+      "filename": "global_actions/auth/auth.ts"
+    },
+    "00097e9d35efaad66bc4c4213b57d794cb7d6bf007": {
+      "workers": {
+        "app/page": {
+          "moduleId": 23846,
+          "async": true,
+          "exportedName": "readWorkspaceForUser",
+          "filename": "global_actions/database/workspaceCRUD.ts"
+        }
+      },
+      "layer": {
+        "app/page": "rsc"
+      },
+      "exportedName": "readWorkspaceForUser",
+      "filename": "global_actions/database/workspaceCRUD.ts"
+    },
+    "4018fcfe124e6a6c364869dcc6fa1a18e1498b7557": {
+      "workers": {
+        "app/page": {
+          "moduleId": 23846,
+          "async": true,
+          "exportedName": "deleteWorkspace",
+          "filename": "global_actions/database/workspaceCRUD.ts"
+        }
+      },
+      "layer": {
+        "app/page": "rsc"
+      },
+      "exportedName": "deleteWorkspace",
+      "filename": "global_actions/database/workspaceCRUD.ts"
+    },
+    "402267e384fef7c5a23a4c90d4234044794989d665": {
+      "workers": {
+        "app/page": {
+          "moduleId": 23846,
+          "async": true,
+          "exportedName": "readUsersForWorkspace",
+          "filename": "global_actions/database/workspaceCRUD.ts"
+        }
+      },
+      "layer": {
+        "app/page": "rsc"
+      },
+      "exportedName": "readUsersForWorkspace",
+      "filename": "global_actions/database/workspaceCRUD.ts"
+    },
+    "404fb89641e15b0b5bd1ea84be934d7ee8b526822e": {
+      "workers": {
+        "app/page": {
+          "moduleId": 23846,
+          "async": true,
+          "exportedName": "createWorkspace",
+          "filename": "global_actions/database/workspaceCRUD.ts"
+        }
+      },
+      "layer": {
+        "app/page": "rsc"
+      },
+      "exportedName": "createWorkspace",
+      "filename": "global_actions/database/workspaceCRUD.ts"
+    },
+    "601d455feea9040ca76ec023f95a440595478c4970": {
+      "workers": {
+        "app/page": {
+          "moduleId": 23846,
+          "async": true,
+          "exportedName": "removeUserFromWorkspace",
+          "filename": "global_actions/database/workspaceCRUD.ts"
+        }
+      },
+      "layer": {
+        "app/page": "rsc"
+      },
+      "exportedName": "removeUserFromWorkspace",
+      "filename": "global_actions/database/workspaceCRUD.ts"
+    },
+    "603d7ddb9e7c0d8b141eaea489eb8bec74a1800c4d": {
+      "workers": {
+        "app/page": {
+          "moduleId": 23846,
+          "async": true,
+          "exportedName": "removeMediaAccountFromWorkspace",
+          "filename": "global_actions/database/workspaceCRUD.ts"
+        }
+      },
+      "layer": {
+        "app/page": "rsc"
+      },
+      "exportedName": "removeMediaAccountFromWorkspace",
+      "filename": "global_actions/database/workspaceCRUD.ts"
+    },
+    "6047430742290a5a771aff74ec4dacc1a9dc05c938": {
+      "workers": {
+        "app/page": {
+          "moduleId": 23846,
+          "async": true,
+          "exportedName": "addUserToWorkspace",
+          "filename": "global_actions/database/workspaceCRUD.ts"
+        }
+      },
+      "layer": {
+        "app/page": "rsc"
+      },
+      "exportedName": "addUserToWorkspace",
+      "filename": "global_actions/database/workspaceCRUD.ts"
+    },
+    "60ba238021a14328df1adb2f3d038939f11a581f36": {
+      "workers": {
+        "app/page": {
+          "moduleId": 23846,
+          "async": true,
+          "exportedName": "addMediaAccountToWorkspace",
+          "filename": "global_actions/database/workspaceCRUD.ts"
+        }
+      },
+      "layer": {
+        "app/page": "rsc"
+      },
+      "exportedName": "addMediaAccountToWorkspace",
+      "filename": "global_actions/database/workspaceCRUD.ts"
+    }
+  },
+  "edge": {}
+}
