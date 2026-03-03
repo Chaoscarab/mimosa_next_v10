@@ -1,0 +1,422 @@
+
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id              String          @id @default(cuid())
+  name            String?
+  first_name      String
+  last_name       String
+  email           String          @unique
+  emailVerified   DateTime?
+  hashed_password String?
+  image           String?
+  accounts        Account[]
+  workspacesOwned Workspace[]     @relation("WorkspaceOwner")
+  workspaces      Workspace[]     @relation("WorkspaceUsers")
+  sessions        Session[]
+  is_admin        Boolean         @default(false)
+  Authenticator   Authenticator[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([email])
+  @@index([createdAt])
+}
+
+model Account {
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([provider, providerAccountId])
+}
+
+model Session {
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model VerificationToken {
+  identifier String
+  token      String
+  expires    DateTime
+
+  @@id([identifier, token])
+}
+
+model Referral {
+  id        String   @id @default(cuid())
+  code      String   @unique
+  createdAt DateTime @default(now())
+}
+
+model Authenticator {
+  credentialID         String  @unique
+  userId               String
+  providerAccountId    String
+  credentialPublicKey  String
+  counter              Int
+  credentialDeviceType String
+  credentialBackedUp   Boolean
+  transports           String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, credentialID])
+}
+
+//end of authjs tables
+
+model Workspace {
+  id            String         @id @default(cuid())
+  ownerId       String
+  owner         User           @relation("WorkspaceOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  name          String
+  files         AccountFile[]
+  users         User[]         @relation("WorkspaceUsers")
+  mediaAccounts MediaAccount[]
+}
+
+model ServiceURL {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  publicIP  String
+  token     String
+}
+
+model MediaAccount {
+  id                             String                           @id @default(cuid())
+  workspace                      Workspace                        @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  workspaceId                    String
+  provider                       String
+  providerId                     String
+  processUrl                     String?
+  name                           String?
+  synced                         Boolean                          @default(false)
+  snPeopleSearch                 SNPeopleSearch[]
+  cPeopleSearch                  CPeopleSearch[]
+  connectionMessages             ConnectionMessage[]
+  posts                          Post[]
+  apiLimitsAndUsage              ApiLimitsAndUsage[]
+  testAction                     TestAction[]
+  cPeopleSearchConnectionMessage CPeopleSearchConnectionMessage[]
+  snPeopleSearchConnectionMessage SNPeopleSearchConnectionMessage[]
+  invitations                    Invitation[]
+  cursors                        Cursor[]
+  invitesSentSynced              Boolean                          @default(false)
+  invitesReceivedSynced          Boolean                          @default(false)
+  status                         String                           @default("connected")
+  subscriptionStatus             String                           @default("active")
+  incidentTrackers               IncidentTracker[]
+
+  @@index([workspaceId])
+  @@index([provider])
+  @@index([synced])
+}
+
+model ApiLimitsAndUsage {
+  id              String       @id @default(cuid())
+  apiLabel        String
+  mediaAccount    MediaAccount @relation(fields: [mediaAccountId], references: [id], onDelete: Cascade)
+  mediaAccountId  String
+  calls_made_day  Int
+  calls_made_week Int
+  calls_made_month Int         @default(0)
+  limit_day       Int
+  limit_set_day   Int?
+  limit_week      Int
+  limit_set_week  Int?
+  limit_month     Int          @default(0)
+  limit_set_month Int?
+  delay_min       Int
+  delay_max       Int
+  priority        Int?
+  week_constraint Boolean      @default(false)
+  day_constraint  Boolean      @default(false)
+  active          Boolean      @default(false)
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+}
+
+model Post {
+  id             String         @id @default(cuid())
+  mediaAccount   MediaAccount   @relation(fields: [mediaAccountId], references: [id], onDelete: Cascade)
+  mediaAccountId String
+  text           String?        @db.Text
+  mentions       PostMentions[]
+  postAttached   PostFile[]
+  externalLink   String?        @db.VarChar(2048)
+  asOrganization String? // id of organization
+  provider       String         @default("LINKEDIN") @db.VarChar(50)
+  postDate       DateTime?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  posted         DateTime?
+
+  @@map("scheduled_posts") //sets the tablename in postgres to a value instead of the name of Prisma model. makes referencing from nodejs with pg easiser 
+}
+
+model PostMentions {
+  id        String   @id @default(cuid())
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  postId    String
+  name      String   @db.VarChar(255)
+  profileId String   @db.VarChar(255)
+  isCompany Boolean? @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("post_mentions") //sets the tablename in postgres to a value instead of the name of Prisma model. makes referencing from nodejs with pg easiser 
+}
+
+model AccountFile {
+  id           String     @id @default(cuid())
+  workspace    Workspace  @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  workspaceId  String
+  filename     String     @db.VarChar(500)
+  fileSize     Int?
+  mimeType     String     @db.VarChar(100)
+  s3Location   String     @db.VarChar(1024)
+  postAttached PostFile[]
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  @@map("account_files") //sets the tablename in postgres to a value instead of the name of Prisma model. makes referencing from nodejs with pg easiser 
+}
+
+model PostFile {
+  fileId    String
+  postId    String
+  createdAt DateTime @default(now())
+
+  file AccountFile @relation(fields: [fileId], references: [id], onDelete: Cascade)
+  post Post        @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@id([fileId, postId]) // Composite primary key
+  @@map("post_files")
+}
+
+model Notification {
+  id        Int      @id @default(autoincrement())
+  workerId  String?  @map("worker_id")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+  message   String?
+  type      String?
+  @@map("notifications")
+}
+
+model TestAction {
+  id             Int          @id @default(autoincrement())
+  mediaAccount   MediaAccount @relation(fields: [mediaAccountId], references: [id], onDelete: Cascade)
+  mediaAccountId String
+  createdAt      DateTime     @default(now()) @map("created_at")
+  updatedAt      DateTime     @default(now()) @updatedAt @map("updated_at")
+
+  @@map("testaction")
+}
+
+
+// Classic LinkedIn People Search (for Connection Requests)
+model CPeopleSearch {
+  id                  String                           @id @default(cuid())
+  mediaAccount        MediaAccount                     @relation(fields: [mediaAccountId], references: [id], onDelete: Cascade)
+  mediaAccountId      String
+  name                String
+  createdAt           DateTime                         @default(now())
+  updatedAt           DateTime                         @updatedAt
+  keywords            String?
+  industry            Json[] // [{id: string, title: string}, ...]
+  location            Json[] // [{id: string, title: string}, ...]
+  profile_language    Json[] // [{id: string, title: string}, ...]
+  network_distance    Int? // 1, 2, or 3
+  company             Json[] // [{id: string, title: string}, ...]
+  past_company        Json[] // [{id: string, title: string}, ...]
+  school              Json[] // [{id: string, title: string}, ...]
+  service             Json[] // [{id: string, title: string}, ...]
+  connection_of       Json[] // [{id: string, title: string}, ...]
+  followers_of        Json[] // [{id: string, title: string}, ...]
+  open_to             String? // "proBono" | "boardMember"
+  advanced_first_name String?
+  advanced_last_name  String?
+  advanced_title      String?
+  advanced_company    String?
+  advanced_school     String?
+  cursor              String?
+  formState           String? // "active", "idle"
+  connectionMessages  CPeopleSearchConnectionMessage[]
+
+  @@unique([name, mediaAccountId]) // Unique name per media account
+  @@map("cpeoplesearch")
+}
+
+// Connection Message Templates
+model ConnectionMessage {
+  id             String                           @id @default(cuid())
+  mediaAccount   MediaAccount                     @relation(fields: [mediaAccountId], references: [id], onDelete: Cascade)
+  mediaAccountId String
+  name           String // Remove @unique here
+  messageText    String                           @db.Text
+  wordCount      Int
+  createdAt      DateTime                         @default(now())
+  updatedAt      DateTime                         @updatedAt
+  peopleSearches CPeopleSearchConnectionMessage[]
+  snPeopleSearches SNPeopleSearchConnectionMessage[]
+
+  @@unique([name, mediaAccountId]) // Add this: unique name per media account
+  @@map("connectionmessage")
+}
+
+// Join table linking CPeopleSearch to ConnectionMessage with scheduling info
+model CPeopleSearchConnectionMessage {
+  id                  String            @id @default(cuid())
+  mediaAccount        MediaAccount      @relation(fields: [mediaAccountId], references: [id], onDelete: Cascade)
+  mediaAccountId      String
+  peopleSearch        CPeopleSearch     @relation(fields: [peopleSearchId], references: [id], onDelete: Cascade)
+  peopleSearchId      String
+  connectionMessage   ConnectionMessage @relation(fields: [connectionMessageId], references: [id], onDelete: Cascade)
+  connectionMessageId String
+  scheduledDate       DateTime? // null for postponed
+  isActive            Boolean           @default(false)
+  isCompleted         Boolean           @default(false)
+  createdAt           DateTime          @default(now())
+  updatedAt           DateTime          @updatedAt
+
+  @@map("cpeoplesearch_connectionmessage")
+}
+
+// Join table linking SNPeopleSearch to ConnectionMessage with scheduling info
+model SNPeopleSearchConnectionMessage {
+  id                  String            @id @default(cuid())
+  mediaAccount        MediaAccount      @relation(fields: [mediaAccountId], references: [id], onDelete: Cascade)
+  mediaAccountId      String
+  peopleSearch        SNPeopleSearch    @relation(fields: [peopleSearchId], references: [id], onDelete: Cascade)
+  peopleSearchId      String
+  connectionMessage   ConnectionMessage @relation(fields: [connectionMessageId], references: [id], onDelete: Cascade)
+  connectionMessageId String
+  scheduledDate       DateTime? // null for postponed
+  isActive            Boolean           @default(false)
+  isCompleted         Boolean           @default(false)
+  createdAt           DateTime          @default(now())
+  updatedAt           DateTime          @updatedAt
+
+  @@map("snpeoplesearch_connectionmessage")
+}
+
+model Cursor {
+  id             String       @id @default(cuid())
+  mediaAccount   MediaAccount @relation(fields: [mediaAccountId], references: [id], onDelete: Cascade)
+  mediaAccountId String
+  type           String
+  cursor         String
+}
+
+model Invitation {
+  id             String       @id @default(cuid())
+  mediaAccount   MediaAccount @relation(fields: [mediaAccountId], references: [id], onDelete: Cascade)
+  mediaAccountId String
+  inviteId       String
+  invitedUserId  String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([inviteId, mediaAccountId])
+  @@unique([invitedUserId, mediaAccountId])
+  @@index([mediaAccountId])
+  @@index([inviteId])
+  @@index([invitedUserId])
+}
+
+model IncidentTracker {
+  id             String       @id @default(cuid())
+  mediaAccount   MediaAccount @relation(fields: [mediaAccountId], references: [id], onDelete: Cascade)
+  mediaAccountId String
+  type           String 
+  data           String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// Sales Navigator People Search
+model SNPeopleSearch {
+  id                           String       @id @default(cuid())
+  mediaAccount                 MediaAccount @relation(fields: [mediaAccountId], references: [id], onDelete: Cascade)
+  mediaAccountId               String
+  name                         String
+  createdAt                    DateTime     @default(now())
+  updatedAt                    DateTime     @updatedAt
+  
+  // Search parameters
+  keywords                     String?
+  saved_search_id              String?
+  location                     Json? // {include?: [{id, name}], exclude?: [{id, name}]}
+  industry                     Json? // {include?: [{id, name}], exclude?: [{id, name}]}
+  first_name                   String?
+  last_name                    String?
+  tenure                       Json[] // [{min?: number, max?: number}]
+  groups                       Json[] // [{id, name}]
+  school                       Json? // {include?: [{id, name}], exclude?: [{id, name}]}
+  profile_language             String[] // ISO 639-1 codes
+  company                      Json? // {include?: [{id, name}], exclude?: [{id, name}]}
+  company_headcount            Json[] // [{min?: number, max?: number}]
+  company_type                 String[] // CompanyType values
+  company_location             Json? // {include?: [{id, name}], exclude?: [{id, name}]}
+  tenure_at_company            Json[] // [{min?: number, max?: number}]
+  past_company                 Json? // {include?: [{id, name}], exclude?: [{id, name}]}
+  function                     Json? // {include?: [{id, name}], exclude?: [{id, name}]}
+  role                         Json? // {include?: [{id, name}], exclude?: [{id, name}]}
+  tenure_at_role               Json[] // [{min?: number, max?: number}]
+  seniority                    Json? // {include?: [string], exclude?: [string]}
+  past_role                    Json? // {include?: [{id, name}], exclude?: [{id, name}]}
+  following_your_company       Boolean?
+  viewed_your_profile_recently Boolean?
+  network_distance             Json[] // [1, 2, 3, "GROUP"]
+  connection_of                Json[] // [{id, name}]
+  past_colleague               Boolean?
+  shared_experiences           Boolean?
+  changed_jobs                 Boolean?
+  posted_on_linkedin           Boolean?
+  mentioned_in_news            Boolean?
+  persona                      Json[] // [{id, name}]
+  account_lists                Json? // {include?: [{id, name}], exclude?: [{id, name}]}
+  lead_lists                   Json? // {include?: [{id, name}], exclude?: [{id, name}]}
+  messaged_recently            Boolean?
+  include_saved_leads          Boolean?
+  include_saved_accounts       Boolean?
+  cursor                       String?
+  formState                    String? // "active", "idle"
+  connectionMessages           SNPeopleSearchConnectionMessage[]
+
+  @@unique([name, mediaAccountId]) // Unique name per media account
+  @@map("snpeoplesearch")
+}
