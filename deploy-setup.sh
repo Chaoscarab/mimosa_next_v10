@@ -35,6 +35,21 @@ command_exists() {
     command -v "$1" >/dev/null 2>&1
 }
 
+# Create swap file if needed (prevents OOM kills during npm install)
+SWAP_SIZE="2G"
+if [ ! -f /swapfile ]; then
+    echo "Creating ${SWAP_SIZE} swap file to prevent OOM kills during install..."
+    sudo fallocate -l $SWAP_SIZE /swapfile
+    sudo chmod 600 /swapfile
+    sudo mkswap /swapfile
+    sudo swapon /swapfile
+    echo "/swapfile none swap sw 0 0" | sudo tee -a /etc/fstab
+    echo -e "${GREEN}Swap file created and enabled${NC}"
+else
+    echo -e "${GREEN}Swap file already exists${NC}"
+fi
+echo ""
+
 # Update system
 echo "Updating system packages..."
 sudo apt update && sudo apt upgrade -y
