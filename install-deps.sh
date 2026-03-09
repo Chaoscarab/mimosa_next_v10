@@ -7,6 +7,7 @@ set -e
 DEPS=(
   "@next-auth/prisma-adapter@^1.0.7"
   "@prisma/adapter-pg@^7.2.0"
+  "@prisma/client@^6.19.2"
   "@radix-ui/react-dialog@^1.1.15"
   "@radix-ui/react-popover@^1.1.15"
   "@radix-ui/react-select@^2.2.6"
@@ -21,7 +22,6 @@ DEPS=(
   "cmdk@^1.1.1"
   "eslint@^9"
   "eslint-config-next@16.1.6"
-  "ioredis@^5.8.2"
   "jsonwebtoken@^9.0.2"
   "lucide-react@^0.576.0"
   "next@16.1.6"
@@ -43,7 +43,6 @@ DEPS=(
 )
 
 DEV_DEPS=(
-  "@prisma/client@^6.19.2"
   "@tailwindcss/postcss@^4"
   "@types/jsonwebtoken@^9.0.10"
   "@types/node@^20"
