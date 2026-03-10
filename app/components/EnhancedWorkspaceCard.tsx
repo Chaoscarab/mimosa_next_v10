@@ -175,12 +175,7 @@ export default function EnhancedWorkspaceCard({ workspace }: EnhancedWorkspaceCa
                 </svg>
               </div>
               <p className="text-gray-600 dark:text-gray-400">No scheduled posts</p>
-              <Link
-                href={`/media-accounts/scheduled-posts`}
-                className="inline-flex items-center mt-4 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg transition-colors"
-              >
-                Schedule Post
-              </Link>
+              <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">Scheduling coming soon</p>
             </div>
           </div>
         )}

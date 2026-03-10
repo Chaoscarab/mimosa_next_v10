@@ -148,18 +148,6 @@ export default function Header({
               >
                 Dashboard
               </Link>
-              <Link 
-                href="/workspaces" 
-                className={`text-sm whitespace-nowrap ${currentPage === 'workspaces' ? 'text-gray-900 dark:text-white font-medium' : 'text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'}`}
-              >
-                Workspaces
-              </Link>
-              <Link 
-                href="/media-accounts/scheduled-posts" 
-                className={`text-sm whitespace-nowrap ${currentPage === 'scheduled-posts' ? 'text-gray-900 dark:text-white font-medium' : 'text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'}`}
-              >
-                Posts
-              </Link>
             </div>
           </nav>
         )}
