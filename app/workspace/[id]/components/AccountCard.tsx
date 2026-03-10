@@ -5,6 +5,7 @@ import { useSocket } from '@/lib/socket/SocketProvider';
 import { useWorkerEvent } from '@/lib/redux/hooks/useWorkerEvent';
 import WorkerControls from './WorkerControls';
 import AddActionForm from './addActionForm';
+import ProcessesPanel from './ProcessesPanel';
 import type { ActionSubmitResult } from './addActionForm/types';
 
 // ── Provider logos ───────────────────────────────────────────────────────────
@@ -58,6 +59,8 @@ interface AccountCardProps {
   onStopRequest: (mediaAccountId: string, accountName: string, status?: string) => void;
   /** Start the card pre-expanded (e.g. in the Processes tab). Default false. */
   defaultExpanded?: boolean;
+  /** Show the full processes two-column panel instead of simple log. */
+  showProcesses?: boolean;
 }
 
 // ── Status helpers ───────────────────────────────────────────────────────────
@@ -114,6 +117,7 @@ export default function AccountCard({
   onDelete,
   onStopRequest,
   defaultExpanded = false,
+  showProcesses = false,
 }: AccountCardProps) {
   const socket = useSocket();
   const event = useWorkerEvent(account.id);
@@ -305,30 +309,38 @@ export default function AccountCard({
             </button>
           </div>
 
-          {/* Log feed */}
-          <div className="px-4 py-3">
-            <p className="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-2">
-              Activity Log
-            </p>
-            {logEntries.length === 0 ? (
-              <p className="text-xs text-gray-400 dark:text-gray-500 italic">
-                No activity yet — events will appear here in real time.
+          {/* Processes panel or simple log feed */}
+          {showProcesses ? (
+            <ProcessesPanel
+              mediaAccountId={account.id}
+              logEntries={logEntries}
+              workerEvent={event}
+            />
+          ) : (
+            <div className="px-4 py-3">
+              <p className="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-2">
+                Activity Log
               </p>
-            ) : (
-              <div className="space-y-1 max-h-48 overflow-y-auto pr-1">
-                {logEntries.map((entry) => (
-                  <div key={entry.id} className="flex items-start space-x-2 text-xs">
-                    <span className="text-gray-400 dark:text-gray-500 tabular-nums shrink-0 mt-px">
-                      {entry.timestamp.toLocaleTimeString()}
-                    </span>
-                    <span className={logTypeColors[entry.type] ?? 'text-gray-700 dark:text-gray-300'}>
-                      {entry.message}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
+              {logEntries.length === 0 ? (
+                <p className="text-xs text-gray-400 dark:text-gray-500 italic">
+                  No activity yet — events will appear here in real time.
+                </p>
+              ) : (
+                <div className="space-y-1 max-h-48 overflow-y-auto pr-1">
+                  {logEntries.map((entry) => (
+                    <div key={entry.id} className="flex items-start space-x-2 text-xs">
+                      <span className="text-gray-400 dark:text-gray-500 tabular-nums shrink-0 mt-px">
+                        {entry.timestamp.toLocaleTimeString()}
+                      </span>
+                      <span className={logTypeColors[entry.type] ?? 'text-gray-700 dark:text-gray-300'}>
+                        {entry.message}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
 
           {/* ── AddActionForm modal — child of this card's expanded panel ── */}
           <AddActionForm

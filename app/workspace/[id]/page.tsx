@@ -472,6 +472,7 @@ export default function WorkspacePage() {
                       onDelete={handleDeleteAccount}
                       onStopRequest={handleStopRequest}
                       defaultExpanded
+                      showProcesses
                     />
                   ))
                 ) : (
