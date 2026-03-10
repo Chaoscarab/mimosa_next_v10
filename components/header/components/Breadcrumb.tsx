@@ -26,10 +26,16 @@ export default function Breadcrumb({ items }: BreadcrumbProps) {
         .map(word => word.charAt(0).toUpperCase() + word.slice(1))
         .join(' ');
       
-      return {
-        label,
-        href: index === array.length - 1 ? undefined : href
-      };
+      // Last segment is current page (no link); intermediate segments
+      // that don't have their own page (e.g. /workspace) point to dashboard
+      const isLast = index === array.length - 1;
+      const resolvedHref = isLast
+        ? undefined
+        : segment === 'workspace'
+          ? '/'
+          : href;
+
+      return { label, href: resolvedHref };
     });
 
   const breadcrumbs = items || [{ label: 'Dashboard', href: '/' }, ...defaultItems];
