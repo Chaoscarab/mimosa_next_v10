@@ -36,7 +36,7 @@ command_exists() {
 }
 
 # Create swap file if needed (prevents OOM kills during npm install)
-SWAP_SIZE="2G"
+SWAP_SIZE="512M"
 if [ ! -f /swapfile ]; then
     echo "Creating ${SWAP_SIZE} swap file to prevent OOM kills during install..."
     sudo fallocate -l $SWAP_SIZE /swapfile
