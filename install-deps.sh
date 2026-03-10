@@ -20,8 +20,6 @@ DEPS=(
   "bcryptjs@^3.0.2"
   "class-variance-authority@^0.7.1"
   "cmdk@^1.1.1"
-  "eslint@^9"
-  "eslint-config-next@16.1.6"
   "jsonwebtoken@^9.0.2"
   "lucide-react@^0.576.0"
   "next@16.1.6"
@@ -34,8 +32,6 @@ DEPS=(
   "socket.io@^4.8.1"
   "socket.io-client@^4.8.1"
   "tailwind-merge@^3.4.0"
-  "tailwindcss@^4"
-  "typescript@^5"
   "uuid@^13.0.0"
   "winston@^3.18.3"
   "winston-daily-rotate-file@^5.0.0"
@@ -43,18 +39,18 @@ DEPS=(
 )
 
 DEV_DEPS=(
-  "@tailwindcss/postcss@^4"
-  "@types/jsonwebtoken@^9.0.10"
-  "@types/node@^20"
-  "@types/pg@^8.16.0"
-  "@types/react@^19"
-  "@types/react-dom@^19"
-  "@types/react-transition-group@^4.4.12"
-  "@types/uuid@^10.0.0"
   "prisma@^6.19.2"
 )
 
-FLAGS="--no-audit --no-fund --prefer-offline --legacy-peer-deps"
+NPM_CACHE=$(mktemp -d)
+FLAGS="--no-audit --no-fund --legacy-peer-deps --cache $NPM_CACHE"
+
+cleanup() {
+  echo ""
+  echo "=== Cleaning up npm cache ==="
+  rm -rf "$NPM_CACHE"
+}
+trap cleanup EXIT
 
 echo "=== Installing production dependencies ==="
 for pkg in "${DEPS[@]}"; do
