@@ -66,4 +66,26 @@ for pkg in "${DEV_DEPS[@]}"; do
 done
 
 echo ""
+echo "=== Removing build-only dependencies ==="
+REMOVE=(
+  "eslint"
+  "eslint-config-next"
+  "typescript"
+  "tailwindcss"
+  "@tailwindcss/postcss"
+  "@types/jsonwebtoken"
+  "@types/node"
+  "@types/pg"
+  "@types/react"
+  "@types/react-dom"
+  "@types/react-transition-group"
+  "@types/uuid"
+)
+
+for pkg in "${REMOVE[@]}"; do
+  echo "→ Removing $pkg"
+  npm uninstall "$pkg" 2>/dev/null || true
+done
+
+echo ""
 echo "=== Done ==="
