@@ -51,6 +51,20 @@ export default function PostForm({
         </p>
       </div>
 
+      {/* External Link */}
+      <div className="mb-4">
+        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+          External Link <span className="text-gray-400 font-normal">(optional)</span>
+        </label>
+        <input
+          type="url"
+          value={formData.externalLink}
+          onChange={(e) => onFormChange({ externalLink: e.target.value })}
+          placeholder="https://example.com/article"
+          className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white transition-colors"
+        />
+      </div>
+
       {/* Media */}
       <MediaUpload files={mediaFiles} onChange={onMediaChange} />
 

@@ -22,6 +22,7 @@ const EMPTY_POST: PostFormData = {
   content: '',
   scheduledDate: '',
   scheduledTime: '',
+  externalLink: '',
 };
 
 // ── Helper ───────────────────────────────────────────────────────────────────
@@ -98,7 +99,7 @@ export default function AddActionForm({
             provider: accountProvider.toUpperCase(),
             text: postData.content.trim(),
             postDate: scheduledDateTime.toISOString(),
-            externalLink: null,
+            externalLink: postData.externalLink.trim() || null,
             asOrganization: null,
           }),
         );
