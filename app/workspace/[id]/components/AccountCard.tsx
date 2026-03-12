@@ -130,6 +130,13 @@ export default function AccountCard({
   const accountStatus = account.status || 'connected';
   const statusCfg = accountStatusConfig[accountStatus] ?? accountStatusConfig.connected;
 
+  // ── Re-fetch worker state when expanded ────────────────────────────────────
+  useEffect(() => {
+    if (expanded && socket?.connected) {
+      socket.emit('worker:request', { id: account.id });
+    }
+  }, [expanded, socket, account.id]);
+
   // ── React to worker:event updates ──────────────────────────────────────────
   useEffect(() => {
     if (!event) return;
