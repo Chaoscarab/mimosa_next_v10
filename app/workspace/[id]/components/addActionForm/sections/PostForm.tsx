@@ -69,7 +69,7 @@ export default function PostForm({
       <MediaUpload files={mediaFiles} onChange={onMediaChange} />
 
       {/* Schedule */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
         <div>
           <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
             Scheduled Date <span className="text-red-500">*</span>
@@ -94,6 +94,61 @@ export default function PostForm({
             required
             className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white transition-colors cursor-pointer"
           />
+        </div>
+        <div>
+          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+            Timezone <span className="text-red-500">*</span>
+          </label>
+          <select
+            value={formData.timezone}
+            onChange={(e) => onFormChange({ timezone: e.target.value })}
+            required
+            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white transition-colors cursor-pointer"
+          >
+            <optgroup label="US Timezones">
+              <option value="America/New_York">Eastern (ET)</option>
+              <option value="America/Chicago">Central (CT)</option>
+              <option value="America/Denver">Mountain (MT)</option>
+              <option value="America/Los_Angeles">Pacific (PT)</option>
+              <option value="America/Anchorage">Alaska (AKT)</option>
+              <option value="Pacific/Honolulu">Hawaii (HT)</option>
+            </optgroup>
+            <optgroup label="Europe">
+              <option value="Europe/London">London (GMT/BST)</option>
+              <option value="Europe/Paris">Paris (CET/CEST)</option>
+              <option value="Europe/Berlin">Berlin (CET/CEST)</option>
+              <option value="Europe/Amsterdam">Amsterdam (CET/CEST)</option>
+              <option value="Europe/Madrid">Madrid (CET/CEST)</option>
+              <option value="Europe/Rome">Rome (CET/CEST)</option>
+              <option value="Europe/Zurich">Zurich (CET/CEST)</option>
+              <option value="Europe/Stockholm">Stockholm (CET/CEST)</option>
+              <option value="Europe/Moscow">Moscow (MSK)</option>
+            </optgroup>
+            <optgroup label="Asia / Pacific">
+              <option value="Asia/Dubai">Dubai (GST)</option>
+              <option value="Asia/Kolkata">India (IST)</option>
+              <option value="Asia/Singapore">Singapore (SGT)</option>
+              <option value="Asia/Shanghai">China (CST)</option>
+              <option value="Asia/Tokyo">Tokyo (JST)</option>
+              <option value="Asia/Seoul">Seoul (KST)</option>
+              <option value="Australia/Sydney">Sydney (AEST)</option>
+              <option value="Pacific/Auckland">Auckland (NZST)</option>
+            </optgroup>
+            <optgroup label="Americas">
+              <option value="America/Toronto">Toronto (ET)</option>
+              <option value="America/Vancouver">Vancouver (PT)</option>
+              <option value="America/Mexico_City">Mexico City (CST)</option>
+              <option value="America/Sao_Paulo">São Paulo (BRT)</option>
+              <option value="America/Argentina/Buenos_Aires">Buenos Aires (ART)</option>
+              <option value="America/Bogota">Bogotá (COT)</option>
+            </optgroup>
+            <optgroup label="Africa / Middle East">
+              <option value="Africa/Cairo">Cairo (EET)</option>
+              <option value="Africa/Johannesburg">Johannesburg (SAST)</option>
+              <option value="Africa/Lagos">Lagos (WAT)</option>
+              <option value="Asia/Jerusalem">Jerusalem (IST)</option>
+            </optgroup>
+          </select>
         </div>
       </div>
     </>

@@ -16,6 +16,7 @@ export interface PostFormData {
   content: string;
   scheduledDate: string;
   scheduledTime: string;
+  timezone: string;
   externalLink: string;
 }
 

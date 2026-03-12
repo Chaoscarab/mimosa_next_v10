@@ -22,6 +22,7 @@ const EMPTY_POST: PostFormData = {
   content: '',
   scheduledDate: '',
   scheduledTime: '',
+  timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
   externalLink: '',
 };
 
@@ -99,6 +100,7 @@ export default function AddActionForm({
             provider: accountProvider.toUpperCase(),
             text: postData.content.trim(),
             postDate: scheduledDateTime.toISOString(),
+            timezone: postData.timezone,
             externalLink: postData.externalLink.trim() || null,
             asOrganization: null,
           }),

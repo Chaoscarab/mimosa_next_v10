@@ -10,6 +10,7 @@ export interface CreatePostInterface {
   asOrganization?: string;
   provider?: string;
   postDate?: Date;
+  timezone?: string;
 }
 
 export interface PostWithFiles {

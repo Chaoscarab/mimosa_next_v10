@@ -180,6 +180,7 @@ model Post {
   asOrganization String? // id of organization
   provider       String         @default("LINKEDIN") @db.VarChar(50)
   postDate       DateTime?
+  timezone       String?        @db.VarChar(50)
   createdAt      DateTime       @default(now())
   updatedAt      DateTime       @updatedAt
   posted         DateTime?
