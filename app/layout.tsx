@@ -14,8 +14,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Mimosa",
-  description: "Mimosa - Social Media Management Platform",
+  title: "Mimosa Messenger",
+  description: "Mimosa Messenger - The modern platform for managing your social media presence, connecting workspaces, and streamlining your digital workflow.",
 };
 
 export default function RootLayout({

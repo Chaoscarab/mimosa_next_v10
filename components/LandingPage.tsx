@@ -13,7 +13,7 @@ export default function LandingPage() {
           <h1 className="text-3xl sm:text-4xl lg:text-6xl font-bold text-gray-900 dark:text-white mb-4 sm:mb-6 leading-tight">
             Welcome to{" "}
             <span className="gradient-text block sm:inline">
-              Mimosa
+              Mimosa Messenger
             </span>
           </h1>
           <p className="text-base sm:text-lg lg:text-xl text-gray-600 dark:text-gray-300 mb-6 sm:mb-8 max-w-3xl mx-auto px-2 sm:px-0">
@@ -106,14 +106,13 @@ export default function LandingPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
           <div className="flex flex-col sm:flex-row justify-between items-center">
             <div className="flex items-center space-x-2 mb-4 sm:mb-0">
-              <span className="text-lg font-bold text-gray-900 dark:text-white">mimosa</span>
+              <span className="text-lg font-bold text-gray-900 dark:text-white">Mimosa Messenger</span>
               <Image
                 src="/mimosa.svg"
-                alt="Mimosa Logo"
+                alt="Mimosa Messenger Logo"
                 width={24}
                 height={24}
               />
-              <span className="text-lg font-medium text-gray-700 dark:text-gray-300">messenger</span>
             </div>
             <div className="flex flex-wrap justify-center sm:justify-end space-x-4 sm:space-x-6 text-xs sm:text-sm text-gray-600 dark:text-gray-400">
               <Link href="/privacy" className="hover:text-gray-900 dark:hover:text-white mb-2 sm:mb-0">
@@ -128,7 +127,7 @@ export default function LandingPage() {
             </div>
           </div>
           <div className="mt-4 pt-4 border-t border-gray-200 dark:border-gray-700 text-center text-xs sm:text-sm text-gray-500">
-            © 2025 Mimosa. All rights reserved.
+            © {new Date().getFullYear()} Mimosa Messenger. All rights reserved.
           </div>
         </div>
       </footer>

@@ -36,7 +36,7 @@ export default function Header({
         <nav className="flex items-center justify-between max-w-7xl mx-auto">
           <div className="flex items-center space-x-2">
             <Link href="/" className="flex items-center space-x-2">
-              <span className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">mimosa</span>
+              <span className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">Mimosa Messenger</span>
               <Image
                 src="/mimosa.svg"
                 alt="Mimosa Logo"
@@ -74,15 +74,14 @@ export default function Header({
         <div className="flex justify-between items-center py-3 sm:py-4">
           <div className="flex items-center space-x-2 sm:space-x-4">
             <Link href="/" className="flex items-center space-x-2">
-              <span className="text-lg sm:text-xl font-bold text-gray-900 dark:text-white">mimosa</span>
+              <span className="text-lg sm:text-xl font-bold text-gray-900 dark:text-white">Mimosa Messenger</span>
               <Image
                 src="/mimosa.svg"
-                alt="Mimosa Logo"
+                alt="Mimosa Messenger Logo"
                 width={28}
                 height={28}
                 priority
               />
-              <span className="text-lg sm:text-xl font-medium text-gray-700 dark:text-gray-300">messenger</span>
             </Link>
             {showNavigation && (
               <nav className="hidden lg:flex space-x-6 xl:space-x-8">
