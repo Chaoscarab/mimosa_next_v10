@@ -320,6 +320,8 @@ export default function AccountCard({
           {showProcesses ? (
             <ProcessesPanel
               mediaAccountId={account.id}
+              accountProvider={account.provider}
+              workspaceId={workspace.id}
               logEntries={logEntries}
               workerEvent={event}
             />

@@ -3,6 +3,8 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useSocket } from '@/lib/socket/SocketProvider';
 import type { WorkerEvent } from '@/lib/redux/hooks/useWorkerEvent';
+import PostForm from './addActionForm/sections/PostForm';
+import type { PostFormData, MediaFileEntry } from './addActionForm/types';
 
 // ── Types ────────────────────────────────────────────────────────────────────
 
@@ -21,12 +23,14 @@ interface AccountActivity {
   completedPosts: CompletedPost[];
   activeCampaigns: Campaign[];
   completedCampaigns: Campaign[];
+  inactiveCampaigns: Campaign[];
 }
 
 interface ScheduledPost {
   id: string;
   text: string | null;
   postDate: string | null;
+  timezone: string | null;
   externalLink: string | null;
   asOrganization: string | null;
   provider: string;
@@ -58,6 +62,8 @@ interface LogEntry {
 
 interface ProcessesPanelProps {
   mediaAccountId: string;
+  accountProvider: string;
+  workspaceId: string;
   logEntries: LogEntry[];
   workerEvent: WorkerEvent | undefined;
 }
@@ -93,10 +99,29 @@ const logTypeColors: Record<string, string> = {
   info: 'text-blue-600 dark:text-blue-400',
 };
 
+// ── Helper: get services JWT token ───────────────────────────────────────────
+
+async function getServicesToken(params: {
+  workspaceId: string;
+  accountId: string;
+  accountProvider: string;
+}): Promise<string> {
+  const res = await fetch('/api/auth/socket-token', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(params),
+  });
+  if (!res.ok) throw new Error(`Token fetch failed: ${res.status}`);
+  const { token } = await res.json();
+  return token as string;
+}
+
 // ── Component ────────────────────────────────────────────────────────────────
 
 export default function ProcessesPanel({
   mediaAccountId,
+  accountProvider,
+  workspaceId,
   logEntries,
   workerEvent,
 }: ProcessesPanelProps) {
@@ -106,6 +131,10 @@ export default function ProcessesPanel({
   const [scheduleLoading, setScheduleLoading] = useState(false);
   const [activity, setActivity] = useState<AccountActivity | null>(null);
   const [activityLoading, setActivityLoading] = useState(false);
+
+  // Modal state
+  const [editingPost, setEditingPost] = useState<ScheduledPost | null>(null);
+  const [deletingPost, setDeletingPost] = useState<ScheduledPost | null>(null);
 
   const requestedRef = useRef(false);
 
@@ -124,7 +153,7 @@ export default function ProcessesPanel({
     fetchData();
   }, [socket, fetchData]);
 
-  // ── Listen for schedule_response + account_activity_response ──────────
+  // ── Listen for responses ───────────────────────────────────────────────
   useEffect(() => {
     if (!workerEvent) return;
     if (workerEvent.type === 'schedule_response') {
@@ -133,8 +162,99 @@ export default function ProcessesPanel({
     } else if (workerEvent.type === 'account_activity_response') {
       setActivity(workerEvent.data as AccountActivity);
       setActivityLoading(false);
+    } else if (workerEvent.type === 'post_updated' || workerEvent.type === 'campaign_updated') {
+      // Refresh activity data when worker confirms an update
+      if (socket?.connected) {
+        socket.emit('get_account_activity', { mediaAccountId });
+      }
     }
-  }, [workerEvent]);
+  }, [workerEvent, socket, mediaAccountId]);
+
+  // ── Notify worker of a form update ─────────────────────────────────────
+  const notifyWorker = useCallback(async (action: string, form: string, formId?: string) => {
+    const servicesUrl = process.env.NEXT_PUBLIC_SERVICES_URL ?? 'https://services.mimosamessenger.com';
+    const token = await getServicesToken({ workspaceId, accountId: mediaAccountId, accountProvider });
+    await fetch(`${servicesUrl}/api/worker/notify`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+        'X-API-Key': token,
+        'X-Workspace-Id': workspaceId,
+      },
+      body: JSON.stringify({ mediaAccountId, action, form, formId }),
+    });
+  }, [workspaceId, mediaAccountId, accountProvider]);
+
+  // ── Post CRUD helpers ──────────────────────────────────────────────────
+  const handleDeletePost = useCallback(async (postId: string) => {
+    const servicesUrl = process.env.NEXT_PUBLIC_SERVICES_URL ?? 'https://services.mimosamessenger.com';
+    const token = await getServicesToken({ workspaceId, accountId: mediaAccountId, accountProvider });
+    const res = await fetch(`${servicesUrl}/api/lnPost/delete`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+        'X-API-Key': token,
+        'X-Workspace-Id': workspaceId,
+      },
+      body: JSON.stringify({ postId, mediaAccountId }),
+    });
+    const result = await res.json();
+    if (!res.ok || !result.success) throw new Error(result.error ?? 'Delete failed');
+    await notifyWorker('delete', 'post', postId);
+    fetchData();
+  }, [workspaceId, mediaAccountId, accountProvider, notifyWorker, fetchData]);
+
+  const handleUpdatePost = useCallback(async (postId: string, postData: PostFormData) => {
+    const servicesUrl = process.env.NEXT_PUBLIC_SERVICES_URL ?? 'https://services.mimosamessenger.com';
+    const token = await getServicesToken({ workspaceId, accountId: mediaAccountId, accountProvider });
+    const scheduledDateTime = new Date(`${postData.scheduledDate}T${postData.scheduledTime}`);
+    const res = await fetch(`${servicesUrl}/api/lnPost/update`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+        'X-API-Key': token,
+        'X-Workspace-Id': workspaceId,
+      },
+      body: JSON.stringify({
+        id: postId,
+        mediaAccountId,
+        provider: accountProvider.toUpperCase(),
+        text: postData.content.trim(),
+        postDate: scheduledDateTime.toISOString(),
+        timezone: postData.timezone,
+        externalLink: postData.externalLink.trim() || null,
+      }),
+    });
+    const result = await res.json();
+    if (!res.ok || !result.success) throw new Error(result.error ?? 'Update failed');
+    await notifyWorker('update', 'post', postId);
+    fetchData();
+  }, [workspaceId, mediaAccountId, accountProvider, notifyWorker, fetchData]);
+
+  // ── Campaign toggle helper ─────────────────────────────────────────────
+  const handleToggleCampaign = useCallback(async (campaignId: string, activate: boolean) => {
+    const servicesUrl = process.env.NEXT_PUBLIC_SERVICES_URL ?? 'https://services.mimosamessenger.com';
+    const token = await getServicesToken({ workspaceId, accountId: mediaAccountId, accountProvider });
+    await fetch(`${servicesUrl}/api/worker/notify`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+        'X-API-Key': token,
+        'X-Workspace-Id': workspaceId,
+      },
+      body: JSON.stringify({
+        mediaAccountId,
+        action: activate ? 'activate' : 'deactivate',
+        form: 'campaign',
+        formId: campaignId,
+      }),
+    });
+    fetchData();
+  }, [workspaceId, mediaAccountId, accountProvider, fetchData]);
 
   // ── Render ─────────────────────────────────────────────────────────────
   return (
@@ -173,19 +293,39 @@ export default function ProcessesPanel({
 
       {/* ── Right column: Schedule + Activity ──────────────────────────── */}
       <div className="space-y-4">
-        {/* Worker Schedule */}
-        <WorkerScheduleSection
-          schedule={schedule}
-          loading={scheduleLoading}
-          onRefresh={fetchData}
-        />
-
-        {/* Account Activity */}
+        <WorkerScheduleSection schedule={schedule} loading={scheduleLoading} onRefresh={fetchData} />
         <AccountActivitySection
           activity={activity}
           loading={activityLoading}
+          onEditPost={setEditingPost}
+          onDeletePost={setDeletingPost}
+          onToggleCampaign={handleToggleCampaign}
         />
       </div>
+
+      {/* ── Edit Post Modal ───────────────────────────────────────────── */}
+      {editingPost && (
+        <EditPostModal
+          post={editingPost}
+          onClose={() => setEditingPost(null)}
+          onSave={async (data) => {
+            await handleUpdatePost(editingPost.id, data);
+            setEditingPost(null);
+          }}
+        />
+      )}
+
+      {/* ── Delete Post Confirmation Modal ─────────────────────────────── */}
+      {deletingPost && (
+        <DeletePostModal
+          post={deletingPost}
+          onClose={() => setDeletingPost(null)}
+          onConfirm={async () => {
+            await handleDeletePost(deletingPost.id);
+            setDeletingPost(null);
+          }}
+        />
+      )}
     </div>
   );
 }
@@ -232,7 +372,6 @@ function WorkerScheduleSection({
           </p>
         ) : (
           <div className="space-y-2">
-            {/* Current task */}
             {schedule.currentTask && (
               <div className="flex items-center space-x-2 text-xs pb-2 border-b border-gray-200 dark:border-gray-700">
                 <span className="relative flex h-2 w-2">
@@ -244,38 +383,24 @@ function WorkerScheduleSection({
                 </span>
               </div>
             )}
-
-            {/* Summary stats */}
             <div className="flex items-center space-x-4 text-[10px] text-gray-500 dark:text-gray-400">
               <span>{schedule.tranchesRemaining} tranche{schedule.tranchesRemaining !== 1 ? 's' : ''} remaining</span>
               {schedule.impromptuTasks > 0 && (
                 <span className="text-purple-500">{schedule.impromptuTasks} queued task{schedule.impromptuTasks !== 1 ? 's' : ''}</span>
               )}
             </div>
-
-            {/* Tranches */}
             <div className="space-y-1.5">
               {schedule.schedule.map((tranche, i) => (
-                <div
-                  key={i}
-                  className="flex items-start gap-2 text-xs"
-                >
-                  <span className="text-gray-400 dark:text-gray-500 font-mono shrink-0 mt-px w-6 text-right">
-                    #{i + 1}
-                  </span>
+                <div key={i} className="flex items-start gap-2 text-xs">
+                  <span className="text-gray-400 dark:text-gray-500 font-mono shrink-0 mt-px w-6 text-right">#{i + 1}</span>
                   <div className="flex flex-wrap gap-1">
                     {tranche.length === 0 ? (
                       <span className="text-gray-400 italic">sleep</span>
                     ) : (
                       tranche.map((task, j) => (
-                        <span
-                          key={j}
-                          className="inline-flex items-center px-1.5 py-0.5 rounded bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300"
-                        >
+                        <span key={j} className="inline-flex items-center px-1.5 py-0.5 rounded bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300">
                           {friendlyTaskType(task.type)}
-                          {task.calls > 1 && (
-                            <span className="ml-1 text-blue-500 dark:text-blue-400">×{task.calls}</span>
-                          )}
+                          {task.calls > 1 && <span className="ml-1 text-blue-500 dark:text-blue-400">&times;{task.calls}</span>}
                         </span>
                       ))
                     )}
@@ -295,9 +420,15 @@ function WorkerScheduleSection({
 function AccountActivitySection({
   activity,
   loading,
+  onEditPost,
+  onDeletePost,
+  onToggleCampaign,
 }: {
   activity: AccountActivity | null;
   loading: boolean;
+  onEditPost: (post: ScheduledPost) => void;
+  onDeletePost: (post: ScheduledPost) => void;
+  onToggleCampaign: (campaignId: string, activate: boolean) => void;
 }) {
   if (loading) {
     return (
@@ -313,11 +444,7 @@ function AccountActivitySection({
   return (
     <div className="space-y-3">
       {/* Scheduled Posts */}
-      <CollapsibleSection
-        title="Scheduled Posts"
-        count={activity.scheduledPosts.length}
-        badge="bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300"
-      >
+      <CollapsibleSection title="Scheduled Posts" count={activity.scheduledPosts.length} badge="bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300">
         {activity.scheduledPosts.length === 0 ? (
           <p className="text-xs text-gray-400 italic py-2">No scheduled posts.</p>
         ) : (
@@ -327,12 +454,27 @@ function AccountActivitySection({
                 <div className="flex items-center justify-between mb-1">
                   <span className="text-gray-500 dark:text-gray-400">
                     {post.postDate ? new Date(post.postDate).toLocaleDateString() : 'No date'}
+                    {post.postDate && (
+                      <span className="ml-1 text-gray-400">
+                        {new Date(post.postDate).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                      </span>
+                    )}
                   </span>
-                  <span className="text-blue-500 text-[10px]">{post.provider}</span>
+                  <div className="flex items-center space-x-1">
+                    <span className="text-blue-500 text-[10px] mr-1">{post.provider}</span>
+                    <button onClick={() => onEditPost(post)} className="p-1 text-gray-400 hover:text-blue-500 rounded transition-colors" title="Edit post">
+                      <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                      </svg>
+                    </button>
+                    <button onClick={() => onDeletePost(post)} className="p-1 text-gray-400 hover:text-red-500 rounded transition-colors" title="Delete post">
+                      <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                      </svg>
+                    </button>
+                  </div>
                 </div>
-                <p className="text-gray-700 dark:text-gray-300 line-clamp-2">
-                  {post.text || '(No text)'}
-                </p>
+                <p className="text-gray-700 dark:text-gray-300 line-clamp-2">{post.text || '(No text)'}</p>
               </div>
             ))}
           </div>
@@ -340,29 +482,38 @@ function AccountActivitySection({
       </CollapsibleSection>
 
       {/* Active Campaigns */}
-      <CollapsibleSection
-        title="Active Campaigns"
-        count={activity.activeCampaigns.length}
-        badge="bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300"
-      >
+      <CollapsibleSection title="Active Campaigns" count={activity.activeCampaigns.length} badge="bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300">
         {activity.activeCampaigns.length === 0 ? (
           <p className="text-xs text-gray-400 italic py-2">No active campaigns.</p>
         ) : (
           <div className="space-y-1.5">
             {activity.activeCampaigns.map((c) => (
-              <CampaignRow key={c.id} campaign={c} />
+              <CampaignRow key={c.id} campaign={c} onToggle={() => onToggleCampaign(c.id, false)} toggleLabel="Deactivate" />
+            ))}
+          </div>
+        )}
+      </CollapsibleSection>
+
+      {/* Inactive Campaigns */}
+      <CollapsibleSection
+        title="Inactive Campaigns"
+        count={activity.inactiveCampaigns?.length ?? 0}
+        badge="bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-300"
+        defaultOpen={false}
+      >
+        {!activity.inactiveCampaigns || activity.inactiveCampaigns.length === 0 ? (
+          <p className="text-xs text-gray-400 italic py-2">No inactive campaigns.</p>
+        ) : (
+          <div className="space-y-1.5">
+            {activity.inactiveCampaigns.map((c) => (
+              <CampaignRow key={c.id} campaign={c} onToggle={() => onToggleCampaign(c.id, true)} toggleLabel="Activate" />
             ))}
           </div>
         )}
       </CollapsibleSection>
 
       {/* Completed Campaigns */}
-      <CollapsibleSection
-        title="Completed Campaigns"
-        count={activity.completedCampaigns.length}
-        badge="bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400"
-        defaultOpen={false}
-      >
+      <CollapsibleSection title="Completed Campaigns" count={activity.completedCampaigns.length} badge="bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400" defaultOpen={false}>
         {activity.completedCampaigns.length === 0 ? (
           <p className="text-xs text-gray-400 italic py-2">No completed campaigns.</p>
         ) : (
@@ -375,12 +526,7 @@ function AccountActivitySection({
       </CollapsibleSection>
 
       {/* Completed Posts */}
-      <CollapsibleSection
-        title="Completed Posts"
-        count={activity.completedPosts.length}
-        badge="bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400"
-        defaultOpen={false}
-      >
+      <CollapsibleSection title="Completed Posts" count={activity.completedPosts.length} badge="bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400" defaultOpen={false}>
         {activity.completedPosts.length === 0 ? (
           <p className="text-xs text-gray-400 italic py-2">No completed posts.</p>
         ) : (
@@ -388,14 +534,10 @@ function AccountActivitySection({
             {activity.completedPosts.map((post) => (
               <div key={post.id} className="text-xs p-2 bg-white dark:bg-gray-800 rounded border border-gray-100 dark:border-gray-700">
                 <div className="flex items-center justify-between mb-1">
-                  <span className="text-gray-500 dark:text-gray-400">
-                    Posted: {new Date(post.posted).toLocaleDateString()}
-                  </span>
-                  <span className="text-green-500 text-[10px]">✓ Posted</span>
+                  <span className="text-gray-500 dark:text-gray-400">Posted: {new Date(post.posted).toLocaleDateString()}</span>
+                  <span className="text-green-500 text-[10px]">&#10003; Posted</span>
                 </div>
-                <p className="text-gray-700 dark:text-gray-300 line-clamp-2">
-                  {post.text || '(No text)'}
-                </p>
+                <p className="text-gray-700 dark:text-gray-300 line-clamp-2">{post.text || '(No text)'}</p>
               </div>
             ))}
           </div>
@@ -424,24 +566,12 @@ function CollapsibleSection({
 
   return (
     <div>
-      <button
-        onClick={() => setOpen((v) => !v)}
-        className="flex items-center justify-between w-full text-left group"
-      >
+      <button onClick={() => setOpen((v) => !v)} className="flex items-center justify-between w-full text-left group">
         <div className="flex items-center space-x-2">
-          <h5 className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide">
-            {title}
-          </h5>
-          <span className={`px-1.5 py-0.5 rounded text-[10px] font-medium ${badge}`}>
-            {count}
-          </span>
+          <h5 className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide">{title}</h5>
+          <span className={`px-1.5 py-0.5 rounded text-[10px] font-medium ${badge}`}>{count}</span>
         </div>
-        <svg
-          className={`w-3 h-3 text-gray-400 transition-transform ${open ? 'rotate-180' : ''}`}
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-        >
+        <svg className={`w-3 h-3 text-gray-400 transition-transform ${open ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
         </svg>
       </button>
@@ -452,25 +582,192 @@ function CollapsibleSection({
 
 // ── Campaign Row ─────────────────────────────────────────────────────────────
 
-function CampaignRow({ campaign }: { campaign: Campaign }) {
+function CampaignRow({ campaign, onToggle, toggleLabel }: { campaign: Campaign; onToggle?: () => void; toggleLabel?: string }) {
   return (
     <div className="text-xs p-2 bg-white dark:bg-gray-800 rounded border border-gray-100 dark:border-gray-700">
       <div className="flex items-center justify-between mb-1">
         <span className="font-medium text-gray-700 dark:text-gray-300">{campaign.searchName}</span>
-        {campaign.isCompleted ? (
-          <span className="text-[10px] text-green-500">Completed</span>
-        ) : campaign.isActive ? (
-          <span className="text-[10px] text-blue-500">Active</span>
-        ) : (
-          <span className="text-[10px] text-gray-400">Inactive</span>
-        )}
+        <div className="flex items-center space-x-2">
+          {campaign.isCompleted ? (
+            <span className="text-[10px] text-green-500">Completed</span>
+          ) : campaign.isActive ? (
+            <span className="text-[10px] text-blue-500">Active</span>
+          ) : (
+            <span className="text-[10px] text-gray-400">Inactive</span>
+          )}
+          {onToggle && (
+            <button
+              onClick={onToggle}
+              className={`px-1.5 py-0.5 text-[10px] rounded font-medium transition-colors ${
+                toggleLabel === 'Activate'
+                  ? 'bg-green-50 text-green-600 hover:bg-green-100 dark:bg-green-900/20 dark:text-green-400 dark:hover:bg-green-900/40'
+                  : 'bg-red-50 text-red-600 hover:bg-red-100 dark:bg-red-900/20 dark:text-red-400 dark:hover:bg-red-900/40'
+              }`}
+            >
+              {toggleLabel}
+            </button>
+          )}
+        </div>
       </div>
       <div className="flex items-center space-x-3 text-gray-500 dark:text-gray-400">
         <span>Message: {campaign.messageName}</span>
         <span>{campaign.wordCount}w</span>
-        {campaign.scheduledDate && (
-          <span>{new Date(campaign.scheduledDate).toLocaleDateString()}</span>
-        )}
+        {campaign.scheduledDate && <span>{new Date(campaign.scheduledDate).toLocaleDateString()}</span>}
+      </div>
+    </div>
+  );
+}
+
+// ── Edit Post Modal ──────────────────────────────────────────────────────────
+
+function EditPostModal({
+  post,
+  onClose,
+  onSave,
+}: {
+  post: ScheduledPost;
+  onClose: () => void;
+  onSave: (data: PostFormData) => Promise<void>;
+}) {
+  const postDate = post.postDate ? new Date(post.postDate) : null;
+  const [formData, setFormData] = useState<PostFormData>({
+    title: '',
+    content: post.text || '',
+    scheduledDate: postDate ? postDate.toISOString().split('T')[0] : '',
+    scheduledTime: postDate ? postDate.toTimeString().slice(0, 5) : '',
+    timezone: post.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone,
+    externalLink: post.externalLink || '',
+  });
+  const [mediaFiles] = useState<MediaFileEntry[]>([]);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const handleFormChange = (patch: Partial<PostFormData>) =>
+    setFormData((prev) => ({ ...prev, ...patch }));
+
+  const handleSave = async () => {
+    if (!formData.content.trim() || !formData.scheduledDate || !formData.scheduledTime) return;
+    setSaving(true);
+    setError(null);
+    try {
+      await onSave(formData);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to update post');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-xl max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+        <div className="p-6">
+          <div className="flex items-center justify-between mb-6">
+            <h2 className="text-xl font-semibold text-gray-900 dark:text-white">Edit Post</h2>
+            <button type="button" onClick={onClose} className="p-1.5 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 rounded-md hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+
+          <PostForm formData={formData} mediaFiles={mediaFiles} onFormChange={handleFormChange} onMediaChange={() => {}} />
+
+          {error && <p className="text-sm text-red-500 mb-4">{error}</p>}
+
+          <div className="flex items-center justify-end space-x-3 pt-4 border-t border-gray-200 dark:border-gray-700">
+            <button type="button" onClick={onClose} className="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md hover:bg-gray-50 dark:hover:bg-gray-600 transition-colors">
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={handleSave}
+              disabled={saving || !formData.content.trim() || !formData.scheduledDate || !formData.scheduledTime}
+              className="px-4 py-2 text-sm font-medium text-white bg-blue-600 border border-transparent rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            >
+              {saving ? 'Updating\u2026' : 'Update Post'}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── Delete Post Confirmation Modal ───────────────────────────────────────────
+
+function DeletePostModal({
+  post,
+  onClose,
+  onConfirm,
+}: {
+  post: ScheduledPost;
+  onClose: () => void;
+  onConfirm: () => Promise<void>;
+}) {
+  const confirmText = (post.text || '').slice(0, 30).trim() || post.id.slice(0, 8);
+  const [typed, setTyped] = useState('');
+  const [deleting, setDeleting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const canConfirm = typed === confirmText;
+
+  const handleDelete = async () => {
+    if (!canConfirm) return;
+    setDeleting(true);
+    setError(null);
+    try {
+      await onConfirm();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to delete post');
+      setDeleting(false);
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-xl max-w-md w-full mx-4">
+        <div className="p-6">
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-lg font-semibold text-red-600 dark:text-red-400">Delete Post</h2>
+            <button type="button" onClick={onClose} className="p-1.5 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 rounded-md hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+
+          <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
+            This action cannot be undone. Type the following to confirm:
+          </p>
+          <p className="text-sm font-mono bg-gray-100 dark:bg-gray-700 px-3 py-2 rounded mb-4 text-gray-800 dark:text-gray-200 break-all">
+            {confirmText}
+          </p>
+
+          <input
+            type="text"
+            value={typed}
+            onChange={(e) => setTyped(e.target.value)}
+            placeholder="Type to confirm\u2026"
+            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white transition-colors mb-4"
+          />
+
+          {error && <p className="text-sm text-red-500 mb-4">{error}</p>}
+
+          <div className="flex items-center justify-end space-x-3">
+            <button type="button" onClick={onClose} className="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md hover:bg-gray-50 dark:hover:bg-gray-600 transition-colors">
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={handleDelete}
+              disabled={!canConfirm || deleting}
+              className="px-4 py-2 text-sm font-medium text-white bg-red-600 border border-transparent rounded-md hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            >
+              {deleting ? 'Deleting\u2026' : 'Delete Post'}
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   );

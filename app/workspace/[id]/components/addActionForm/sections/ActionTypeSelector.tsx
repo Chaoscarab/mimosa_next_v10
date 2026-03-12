@@ -12,10 +12,7 @@ interface ActionOption {
 const ACTION_OPTIONS: ActionOption[] = [
   { value: 'post',          label: 'Create Post',                   description: 'Schedule a social media post' },
   { value: 'snconnection',  label: 'SN Connection Request',         description: 'Sales Navigator targeted LinkedIn connection campaign' },
-  { value: 'connection',    label: 'Basic Connection Request',      description: 'Simple LinkedIn connection request via socket' },
   { value: 'voicecontext',  label: 'Voice Context',                 description: 'Define your writing voice for AI-generated comments' },
-  { value: 'testaction',    label: 'Test Action',                   description: 'Create a test action for debugging' },
-  { value: 'invitetest',    label: 'Test LinkedIn Invite',          description: 'Test LinkedIn invitation via socket' },
 ];
 
 interface ActionTypeSelectorProps {
