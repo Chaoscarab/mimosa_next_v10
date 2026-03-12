@@ -4,6 +4,8 @@
   "/api/auth/[...nextauth]/route": "app/api/auth/[...nextauth]/route.js",
   "/api/auth/socket-token/route": "app/api/auth/socket-token/route.js",
   "/api/unipile/hosted-auth/route": "app/api/unipile/hosted-auth/route.js",
+  "/api/user/friend-code/route": "app/api/user/friend-code/route.js",
+  "/api/workspaces/add-member/route": "app/api/workspaces/add-member/route.js",
   "/api/workspaces/route": "app/api/workspaces/route.js",
   "/auth/signin/page": "app/auth/signin/page.js",
   "/auth/signup/page": "app/auth/signup/page.js",

@@ -18,6 +18,7 @@ model User {
   emailVerified   DateTime?
   hashed_password String?
   image           String?
+  friendCode      String          @default("0")
   accounts        Account[]
   workspacesOwned Workspace[]     @relation("WorkspaceOwner")
   workspaces      Workspace[]     @relation("WorkspaceUsers")
@@ -30,6 +31,7 @@ model User {
 
   @@index([email])
   @@index([createdAt])
+  @@index([friendCode])
 }
 
 model Account {
@@ -136,6 +138,7 @@ model MediaAccount {
   status                         String                           @default("connected")
   subscriptionStatus             String                           @default("active")
   incidentTrackers               IncidentTracker[]
+  voiceContext                   VoiceContext?
 
   @@index([workspaceId])
   @@index([provider])
@@ -419,4 +422,19 @@ model SNPeopleSearch {
 
   @@unique([name, mediaAccountId]) // Unique name per media account
   @@map("snpeoplesearch")
+}
+
+model VoiceContext {
+  id             String       @id @default(cuid())
+  mediaAccount   MediaAccount @relation(fields: [mediaAccountId], references: [id], onDelete: Cascade)
+  mediaAccountId String       @unique
+  textSample1    String       @db.Text
+  textSample2    String       @db.Text
+  textSample3    String       @db.Text
+  styleSummary   String?      @db.Text
+  formState      String       @default("active") // "active", "idle"
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@map("voice_context")
 }

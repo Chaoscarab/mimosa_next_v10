@@ -119,6 +119,24 @@ type RouteHandlerConfig<Route extends AppRouteHandlerRoutes = AppRouteHandlerRou
   type __Unused = __Check
 }
 
+// Validate ../../app/api/user/friend-code/route.ts
+{
+  type __IsExpected<Specific extends RouteHandlerConfig<"/api/user/friend-code">> = Specific
+  const handler = {} as typeof import("../../app/api/user/friend-code/route.js")
+  type __Check = __IsExpected<typeof handler>
+  // @ts-ignore
+  type __Unused = __Check
+}
+
+// Validate ../../app/api/workspaces/add-member/route.ts
+{
+  type __IsExpected<Specific extends RouteHandlerConfig<"/api/workspaces/add-member">> = Specific
+  const handler = {} as typeof import("../../app/api/workspaces/add-member/route.js")
+  type __Check = __IsExpected<typeof handler>
+  // @ts-ignore
+  type __Unused = __Check
+}
+
 // Validate ../../app/api/workspaces/route.ts
 {
   type __IsExpected<Specific extends RouteHandlerConfig<"/api/workspaces">> = Specific

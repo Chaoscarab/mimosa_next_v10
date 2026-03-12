@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import LogoutButton from "./components/LogoutButton";
+import ProfileDropdown from "./components/ProfileDropdown";
 import ThemeToggle from "./components/ThemeToggle";
 import { WorkspaceSummary } from '@/global_actions/database/workspaceCRUD';
 
@@ -102,22 +102,7 @@ export default function Header({
               <div className="hidden sm:block text-xs sm:text-sm text-gray-700 dark:text-gray-300 truncate max-w-32 sm:max-w-none">
                 Welcome, {user.first_name || user.email}
               </div>
-              <div className="flex items-center space-x-1 sm:space-x-2">
-                {user.image ? (
-                  <Image
-                    src={user.image}
-                    alt="Profile"
-                    width={28}
-                    height={28}
-                    className="rounded-full sm:w-8 sm:h-8"
-                  />
-                ) : (
-                  <div className="w-7 h-7 sm:w-8 sm:h-8 bg-blue-500 rounded-full flex items-center justify-center text-white text-xs sm:text-sm font-medium">
-                    {user.first_name?.[0] || user.email?.[0] || 'U'}
-                  </div>
-                )}
-                <LogoutButton />
-              </div>
+              <ProfileDropdown user={user} />
             </div>
           ) : (
             <div className="flex items-center space-x-2 sm:space-x-4">

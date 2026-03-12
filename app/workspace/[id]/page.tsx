@@ -40,6 +40,12 @@ export default function WorkspacePage() {
     status?: string;
   } | null>(null);
 
+  // Add user by friend code
+  const [showAddUser, setShowAddUser] = useState(false);
+  const [friendCodeInput, setFriendCodeInput] = useState('');
+  const [addUserLoading, setAddUserLoading] = useState(false);
+  const [addUserError, setAddUserError] = useState('');
+
   // All media account IDs — used to batch-subscribe on load
   const mediaAccountIds = workspace?.mediaAccounts.map((a) => a.id) ?? [];
   useRequestAllWorkerStates(mediaAccountIds);
@@ -493,9 +499,72 @@ export default function WorkspacePage() {
             {/* ── Users tab ─────────────────────────────────────────────────── */}
             {activeTab === 'users' && (
               <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-                <h3 className="text-base font-semibold text-gray-900 dark:text-white mb-4">
-                  Team Members
-                </h3>
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-base font-semibold text-gray-900 dark:text-white">
+                    Team Members
+                  </h3>
+                  <button
+                    onClick={() => { setShowAddUser((prev) => !prev); setAddUserError(''); }}
+                    className="text-xs font-medium text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300 transition-colors"
+                  >
+                    {showAddUser ? 'Cancel' : '+ Add User'}
+                  </button>
+                </div>
+
+                {/* Add user by friend code */}
+                {showAddUser && (
+                  <div className="mb-4 p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
+                    <form
+                      onSubmit={async (e) => {
+                        e.preventDefault();
+                        const code = friendCodeInput.trim();
+                        if (!code) return;
+                        setAddUserLoading(true);
+                        setAddUserError('');
+                        try {
+                          const res = await fetch('/api/workspaces/add-member', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ workspaceId, friendCode: code }),
+                          });
+                          const data = await res.json();
+                          if (!res.ok) {
+                            setAddUserError(data.error || 'Failed to add user');
+                          } else {
+                            setFriendCodeInput('');
+                            setShowAddUser(false);
+                            await fetchWorkspace();
+                            setNotification({ type: 'success', message: 'User added to workspace' });
+                          }
+                        } catch {
+                          setAddUserError('Failed to add user');
+                        } finally {
+                          setAddUserLoading(false);
+                        }
+                      }}
+                      className="flex items-center gap-2"
+                    >
+                      <input
+                        type="text"
+                        value={friendCodeInput}
+                        onChange={(e) => setFriendCodeInput(e.target.value)}
+                        placeholder="Enter user code"
+                        className="flex-1 px-3 py-1.5 text-sm border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        maxLength={20}
+                      />
+                      <button
+                        type="submit"
+                        disabled={addUserLoading || !friendCodeInput.trim()}
+                        className="px-3 py-1.5 text-sm font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                      >
+                        {addUserLoading ? 'Adding…' : 'Add'}
+                      </button>
+                    </form>
+                    {addUserError && (
+                      <p className="mt-2 text-xs text-red-600 dark:text-red-400">{addUserError}</p>
+                    )}
+                  </div>
+                )}
 
                 {/* Owner */}
                 <div className="flex items-center space-x-3 p-3 bg-gray-50 dark:bg-gray-700 rounded-lg mb-2">

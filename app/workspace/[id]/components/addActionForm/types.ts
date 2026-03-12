@@ -1,6 +1,6 @@
 // ── Shared types for AddActionForm and all sub-sections ─────────────────────
 
-export type ActionType = 'post' | 'snconnection' | 'connection' | 'testaction' | 'invitetest';
+export type ActionType = 'post' | 'snconnection' | 'connection' | 'testaction' | 'invitetest' | 'voicecontext';
 
 // ── Socket payload shape (v10 contract) ─────────────────────────────────────
 // All action-related socket emits use this envelope.
@@ -29,6 +29,21 @@ export interface InviteTestResponse {
   uuid: string;
   status: 'pending' | 'success' | 'error' | string;
   results: unknown;
+}
+
+// ── Voice context ────────────────────────────────────────────────────────────
+export interface VoiceContextFormData {
+  textSample1: string;
+  textSample2: string;
+  textSample3: string;
+  styleSummary: string;
+}
+
+export interface VoiceContextSummaryResponse {
+  uuid: string;
+  status: 'pending' | 'success' | 'error' | string;
+  summary?: string;
+  message?: string;
 }
 
 // ── onSubmit callback result ─────────────────────────────────────────────────
