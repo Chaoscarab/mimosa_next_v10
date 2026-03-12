@@ -8,11 +8,12 @@ globalThis.__BUILD_MANIFEST = {
   ],
   "lowPriorityFiles": [],
   "rootMainFiles": [
-    "static/chunks/02bbe968ff5bb350.js",
-    "static/chunks/70020655a6dc4a08.js",
+    "static/chunks/74f2567fe670fe18.js",
+    "static/chunks/d8491799b25239a9.js",
+    "static/chunks/82abf2d65f5428ae.js",
     "static/chunks/36979f8ce242764b.js",
     "static/chunks/f90631ab7ed40d9a.js",
-    "static/chunks/turbopack-e21405869a912be8.js"
+    "static/chunks/turbopack-107f1dcbc1781639.js"
   ]
 };
 globalThis.__BUILD_MANIFEST.lowPriorityFiles = [

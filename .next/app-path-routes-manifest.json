@@ -9,8 +9,10 @@
   "/api/workspaces/route": "/api/workspaces",
   "/auth/signin/page": "/auth/signin",
   "/auth/signup/page": "/auth/signup",
+  "/contact/page": "/contact",
   "/favicon.ico/route": "/favicon.ico",
   "/page": "/",
+  "/terms/page": "/terms",
   "/workspace/[id]/page": "/workspace/[id]",
   "/workspace/create/page": "/workspace/create"
 }

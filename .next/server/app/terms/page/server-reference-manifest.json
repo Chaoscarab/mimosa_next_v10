@@ -1,0 +1,20 @@
+{
+  "node": {
+    "00157f8b65ff1add93ac03665d1e82c25dc49500c0": {
+      "workers": {
+        "app/terms/page": {
+          "moduleId": 25188,
+          "async": true,
+          "exportedName": "logout",
+          "filename": "global_actions/auth/auth.ts"
+        }
+      },
+      "layer": {
+        "app/terms/page": "action-browser"
+      },
+      "exportedName": "logout",
+      "filename": "global_actions/auth/auth.ts"
+    }
+  },
+  "edge": {}
+}

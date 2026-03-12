@@ -9,8 +9,10 @@
   "/api/workspaces/route": "app/api/workspaces/route.js",
   "/auth/signin/page": "app/auth/signin/page.js",
   "/auth/signup/page": "app/auth/signup/page.js",
+  "/contact/page": "app/contact/page.js",
   "/favicon.ico/route": "app/favicon.ico/route.js",
   "/page": "app/page.js",
+  "/terms/page": "app/terms/page.js",
   "/workspace/[id]/page": "app/workspace/[id]/page.js",
   "/workspace/create/page": "app/workspace/create/page.js"
 }
