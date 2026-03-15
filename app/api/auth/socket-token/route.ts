@@ -31,8 +31,7 @@ export async function POST() {
     const now = Math.floor(Date.now() / 1000);
 
     // Minimal token: only userId, iat, exp
-    // The worker server uses userId to look up workspace memberships
-    // and join the socket to the correct rooms
+    // The services server resolves workspace access from DB + X-Workspace-Id header
     const token = jwt.sign(
       {
         userId: session.user.id,
