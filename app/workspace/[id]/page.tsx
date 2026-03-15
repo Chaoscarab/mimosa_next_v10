@@ -24,7 +24,7 @@ export default function WorkspacePage() {
 
   const [workspace, setWorkspace] = useState<WorkspaceSummary | null>(null);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<'accounts' | 'processes' | 'users'>('accounts');
+  const [activeTab, setActiveTab] = useState<'accounts' | 'users'>('accounts');
   const [notification, setNotification] = useState<{
     type: 'success' | 'error' | null;
     message: string;
@@ -358,69 +358,57 @@ export default function WorkspacePage() {
 
             {/* Tab bar */}
             <div className="mb-6 border-b border-gray-200 dark:border-gray-700">
-              <nav className="flex gap-1 px-1">
-                {(
-                  [
-                    {
-                      key: 'accounts',
-                      label: `Accounts (${allAccounts.length})`,
-                      icon: (
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
-                      ),
-                    },
-                    {
-                      key: 'processes',
-                      label: `Processes (${allAccounts.length})`,
-                      icon: (
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z" />
-                      ),
-                    },
-                    {
-                      key: 'users',
-                      label: `Team (${(workspace.users?.length ?? 0) + 1})`,
-                      icon: (
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z" />
-                      ),
-                    },
-                  ] as const
-                ).map((tab) => (
-                  <button
-                    key={tab.key}
-                    onClick={() => setActiveTab(tab.key)}
-                    className={`flex items-center gap-1.5 px-5 py-2.5 text-sm font-medium rounded-t-lg border-b-2 transition-all ${
-                      activeTab === tab.key
-                        ? 'border-blue-500 text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20'
-                        : 'border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800/50'
-                    }`}
-                  >
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      {tab.icon}
-                    </svg>
-                    {tab.label}
-                  </button>
-                ))}
-              </nav>
+              <div className="flex items-center justify-between">
+                <nav className="flex gap-1 px-1">
+                  {(
+                    [
+                      {
+                        key: 'accounts',
+                        label: `Accounts (${allAccounts.length})`,
+                        icon: (
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+                        ),
+                      },
+                      {
+                        key: 'users',
+                        label: `Team (${(workspace.users?.length ?? 0) + 1})`,
+                        icon: (
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z" />
+                        ),
+                      },
+                    ] as const
+                  ).map((tab) => (
+                    <button
+                      key={tab.key}
+                      onClick={() => setActiveTab(tab.key)}
+                      className={`flex items-center gap-1.5 px-5 py-2.5 text-sm font-medium rounded-t-lg border-b-2 transition-all ${
+                        activeTab === tab.key
+                          ? 'border-blue-500 text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20'
+                          : 'border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800/50'
+                      }`}
+                    >
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        {tab.icon}
+                      </svg>
+                      {tab.label}
+                    </button>
+                  ))}
+                </nav>
+                <WorkspaceConnectAccountButton
+                  provider="LINKEDIN"
+                  compact
+                  workspace={{ id: workspace.id, name: workspace.name }}
+                  onConnect={fetchWorkspace}
+                />
+              </div>
             </div>
 
             {/* ── Accounts tab ──────────────────────────────────────────────── */}
             {activeTab === 'accounts' && (
-              <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-                {/* Column header */}
-                <div className="flex items-center justify-between mb-4">
-                  <h3 className="text-base font-semibold text-gray-900 dark:text-white">
-                    Workspace Accounts
-                  </h3>
-                  <WorkspaceConnectAccountButton
-                    provider="LINKEDIN"
-                    compact
-                    workspace={{ id: workspace.id, name: workspace.name }}
-                    onConnect={fetchWorkspace}
-                  />
-                </div>
-
+              <div className="space-y-3">
                 {/* Attention banner */}
                 {accountsNeedingAttention.length > 0 && (
-                  <div className="mb-4 p-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg flex items-start space-x-3">
+                  <div className="p-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg flex items-start space-x-3">
                     <svg className="w-4 h-4 text-amber-600 dark:text-amber-400 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
                       <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
                     </svg>
@@ -431,43 +419,6 @@ export default function WorkspacePage() {
                   </div>
                 )}
 
-                {/* Account list */}
-                {allAccounts.length > 0 ? (
-                  <div className="space-y-2">
-                    {allAccounts.map((account) => (
-                      <AccountCard
-                        key={account.id}
-                        account={account}
-                        workspace={{ id: workspace.id, name: workspace.name }}
-                        onReconnect={handleReconnectAccount}
-                        onDelete={handleDeleteAccount}
-                        onStopRequest={handleStopRequest}
-                      />
-                    ))}
-                  </div>
-                ) : (
-                  <div className="text-center py-10">
-                    <div className="w-14 h-14 mx-auto bg-gray-100 dark:bg-gray-700 rounded-full flex items-center justify-center mb-4">
-                      <svg className="w-7 h-7 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
-                      </svg>
-                    </div>
-                    <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">
-                      No accounts connected yet
-                    </p>
-                    <WorkspaceConnectAccountButton
-                      provider="LINKEDIN"
-                      workspace={{ id: workspace.id, name: workspace.name }}
-                      onConnect={fetchWorkspace}
-                    />
-                  </div>
-                )}
-              </div>
-            )}
-
-            {/* ── Processes tab ─────────────────────────────────────────────── */}
-            {activeTab === 'processes' && (
-              <div className="space-y-3">
                 {allAccounts.length > 0 ? (
                   allAccounts.map((account) => (
                     <AccountCard
@@ -483,8 +434,13 @@ export default function WorkspacePage() {
                   ))
                 ) : (
                   <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 text-center py-12">
+                    <div className="w-14 h-14 mx-auto bg-gray-100 dark:bg-gray-700 rounded-full flex items-center justify-center mb-4">
+                      <svg className="w-7 h-7 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+                      </svg>
+                    </div>
                     <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">
-                      No accounts to show processes for
+                      No accounts connected yet
                     </p>
                     <WorkspaceConnectAccountButton
                       provider="LINKEDIN"
