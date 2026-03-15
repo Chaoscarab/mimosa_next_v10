@@ -10,7 +10,7 @@ import { getVoiceContext } from '@/global_actions/database/voiceContextCRUD';
 // Emit:  action:submit  { mediaAccountId, type: 'generate_voice_summary', data: { uuid, workspaceId, ...allFields } }
 // Recv:  worker:event   { id: mediaAccountId, type: 'voice_summary_response', data: VoiceContextSummaryResponse }
 
-const MAX_WORDS = 300;
+const MAX_WORDS = 2000;
 
 function countWords(text: string): number {
   return text.trim().split(/\s+/).filter(Boolean).length;
