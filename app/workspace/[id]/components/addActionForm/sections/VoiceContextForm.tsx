@@ -7,7 +7,7 @@ import { upsertVoiceContext } from '@/global_actions/database/voiceContextCRUD';
 import { getVoiceContext } from '@/global_actions/database/voiceContextCRUD';
 
 // ── Socket event contract ────────────────────────────────────────────────────
-// Emit:  action:submit  { mediaAccountId, type: 'generate_voice_summary', data: { uuid, workspaceId, textSample1, textSample2, textSample3 } }
+// Emit:  action:submit  { mediaAccountId, type: 'generate_voice_summary', data: { uuid, workspaceId, ...allFields } }
 // Recv:  worker:event   { id: mediaAccountId, type: 'voice_summary_response', data: VoiceContextSummaryResponse }
 
 const MAX_WORDS = 300;
@@ -34,6 +34,13 @@ export default function VoiceContextForm({
     textSample2: '',
     textSample3: '',
     styleSummary: '',
+    backgroundSummary: '',
+    role: '',
+    targetAudience: '',
+    goals: '',
+    achievements: '',
+    articleSample: '',
+    conversationSample: '',
   });
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -41,6 +48,7 @@ export default function VoiceContextForm({
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [summaryResponse, setSummaryResponse] = useState<VoiceContextSummaryResponse | null>(null);
+  const [activeSection, setActiveSection] = useState<'professional' | 'writing'>('professional');
 
   // ── Load existing voice context on mount ──────────────────────────────────
   useEffect(() => {
@@ -53,6 +61,13 @@ export default function VoiceContextForm({
             textSample2: result.textSample2 || '',
             textSample3: result.textSample3 || '',
             styleSummary: result.styleSummary || '',
+            backgroundSummary: result.backgroundSummary || '',
+            role: result.role || '',
+            targetAudience: result.targetAudience || '',
+            goals: result.goals || '',
+            achievements: result.achievements || '',
+            articleSample: result.articleSample || '',
+            conversationSample: result.conversationSample || '',
           });
         }
       } catch {
@@ -74,11 +89,15 @@ export default function VoiceContextForm({
       const response = payload.data;
       setSummaryResponse(response);
 
-      if (response.status === 'success' && response.summary) {
-        setFormData((prev) => ({ ...prev, styleSummary: response.summary! }));
+      if (response.status === 'success') {
+        setFormData((prev) => ({
+          ...prev,
+          ...(response.summary ? { styleSummary: response.summary } : {}),
+          ...(response.backgroundSummary ? { backgroundSummary: response.backgroundSummary } : {}),
+        }));
       }
       if (response.status === 'error') {
-        setError(response.message || 'Failed to generate style summary.');
+        setError(response.message || 'Failed to generate brand profile.');
       }
       setLoading(false);
     };
@@ -93,19 +112,19 @@ export default function VoiceContextForm({
     setFormData((prev) => ({ ...prev, [field]: value }));
   };
 
-  // ── Get Style Summary (sends to worker via socket) ────────────────────────
+  // ── Generate Brand Profile (sends to worker via socket) ───────────────────
   const handleGetSummary = useCallback(() => {
     setError(null);
     setSuccess(null);
 
     if (!formData.textSample1.trim() || !formData.textSample2.trim() || !formData.textSample3.trim()) {
-      setError('All three text samples are required to generate a style summary.');
+      setError('All three LinkedIn post samples are required to generate a brand profile.');
       return;
     }
 
     for (const [idx, sample] of [formData.textSample1, formData.textSample2, formData.textSample3].entries()) {
       if (countWords(sample) > MAX_WORDS) {
-        setError(`Text sample ${idx + 1} exceeds the ${MAX_WORDS} word limit.`);
+        setError(`LinkedIn Post ${idx + 1} exceeds the ${MAX_WORDS} word limit.`);
         return;
       }
     }
@@ -126,10 +145,16 @@ export default function VoiceContextForm({
         textSample1: formData.textSample1.trim(),
         textSample2: formData.textSample2.trim(),
         textSample3: formData.textSample3.trim(),
+        role: formData.role.trim() || undefined,
+        targetAudience: formData.targetAudience.trim() || undefined,
+        goals: formData.goals.trim() || undefined,
+        achievements: formData.achievements.trim() || undefined,
+        articleSample: formData.articleSample.trim() || undefined,
+        conversationSample: formData.conversationSample.trim() || undefined,
       },
     });
 
-    setSummaryResponse({ uuid, status: 'pending', message: 'Generating style summary…' });
+    setSummaryResponse({ uuid, status: 'pending', message: 'Generating brand profile…' });
     setLoading(true);
   }, [socket, mediaAccountId, workspaceId, formData]);
 
@@ -139,12 +164,12 @@ export default function VoiceContextForm({
     setSuccess(null);
 
     if (!formData.textSample1.trim() || !formData.textSample2.trim() || !formData.textSample3.trim()) {
-      setError('All three text samples are required.');
+      setError('All three LinkedIn post samples are required.');
       return;
     }
 
     if (!formData.styleSummary.trim()) {
-      setError('Please generate a style summary first before saving.');
+      setError('Please generate a brand profile first before saving.');
       return;
     }
 
@@ -156,12 +181,19 @@ export default function VoiceContextForm({
         textSample2: formData.textSample2.trim(),
         textSample3: formData.textSample3.trim(),
         styleSummary: formData.styleSummary.trim(),
+        backgroundSummary: formData.backgroundSummary.trim() || undefined,
+        role: formData.role.trim() || undefined,
+        targetAudience: formData.targetAudience.trim() || undefined,
+        goals: formData.goals.trim() || undefined,
+        achievements: formData.achievements.trim() || undefined,
+        articleSample: formData.articleSample.trim() || undefined,
+        conversationSample: formData.conversationSample.trim() || undefined,
       });
 
       if (saveError) {
-        setError(typeof saveError === 'string' ? saveError : 'Failed to save voice context.');
+        setError(typeof saveError === 'string' ? saveError : 'Failed to save brand profile.');
       } else {
-        setSuccess('Voice context saved successfully!');
+        setSuccess('Brand profile saved successfully!');
         onSaved?.();
       }
     } catch {
@@ -174,7 +206,7 @@ export default function VoiceContextForm({
   if (loadingExisting) {
     return (
       <div className="mb-6 p-4 border border-gray-200 dark:border-gray-600 rounded-lg">
-        <p className="text-sm text-gray-500 dark:text-gray-400">Loading voice context…</p>
+        <p className="text-sm text-gray-500 dark:text-gray-400">Loading brand profile…</p>
       </div>
     );
   }
@@ -187,44 +219,195 @@ export default function VoiceContextForm({
 
   return (
     <div className="mb-6 p-4 border-2 border-purple-500 rounded-lg bg-purple-50 dark:bg-purple-900/10">
-      <h3 className="text-sm font-semibold text-purple-700 dark:text-purple-300 uppercase tracking-wide mb-3">
-        Voice Context
+      <h3 className="text-sm font-semibold text-purple-700 dark:text-purple-300 uppercase tracking-wide mb-1">
+        Brand Profile
       </h3>
       <p className="text-xs text-gray-600 dark:text-gray-400 mb-4">
-        Provide three writing samples (max {MAX_WORDS} words each) to define your writing voice.
-        The AI will analyze them and generate a style summary used for comment generation.
+        Build your AI voice wrapper. Provide professional context and writing samples so
+        the AI can authentically engage as you.
       </p>
 
-      {/* Text sample fields */}
-      {(['textSample1', 'textSample2', 'textSample3'] as const).map((field, idx) => (
-        <div key={field} className="mb-4">
-          <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
-            Text Sample {idx + 1} <span className="text-red-500">*</span>
-            <span className={`float-right font-normal ${
-              wordCounts[idx] > MAX_WORDS ? 'text-red-500' : 'text-gray-400 dark:text-gray-500'
-            }`}>
-              {wordCounts[idx]}/{MAX_WORDS} words
-            </span>
-          </label>
-          <textarea
-            value={formData[field]}
-            onChange={(e) => handleFieldChange(field, e.target.value)}
-            placeholder={`Paste a writing sample (e.g., a LinkedIn post, email, article excerpt)…`}
-            rows={5}
-            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-purple-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white transition-colors resize-y"
-          />
-        </div>
-      ))}
+      {/* Section tabs */}
+      <div className="flex border-b border-purple-200 dark:border-purple-700 mb-4">
+        <button
+          type="button"
+          onClick={() => setActiveSection('professional')}
+          className={`px-3 py-2 text-xs font-medium border-b-2 transition-colors ${
+            activeSection === 'professional'
+              ? 'border-purple-600 text-purple-700 dark:text-purple-300'
+              : 'border-transparent text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200'
+          }`}
+        >
+          Professional Info
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveSection('writing')}
+          className={`px-3 py-2 text-xs font-medium border-b-2 transition-colors ${
+            activeSection === 'writing'
+              ? 'border-purple-600 text-purple-700 dark:text-purple-300'
+              : 'border-transparent text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200'
+          }`}
+        >
+          Writing Samples
+        </button>
+      </div>
 
-      {/* Get Style Summary button */}
+      {/* ── Professional Information Section ─────────────────────────────── */}
+      {activeSection === 'professional' && (
+        <div>
+          <p className="text-xs text-gray-500 dark:text-gray-400 mb-3">
+            Background info that gives the AI factual context to engage authentically as you.
+          </p>
+
+          {/* Role */}
+          <div className="mb-4">
+            <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
+              Profession / Role
+            </label>
+            <input
+              type="text"
+              value={formData.role}
+              onChange={(e) => handleFieldChange('role', e.target.value)}
+              placeholder="e.g., SaaS Founder, Marketing Director, Sales Consultant…"
+              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-purple-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white transition-colors"
+            />
+          </div>
+
+          {/* Target Audience */}
+          <div className="mb-4">
+            <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
+              Target Audience
+            </label>
+            <textarea
+              value={formData.targetAudience}
+              onChange={(e) => handleFieldChange('targetAudience', e.target.value)}
+              placeholder="Who are you trying to reach? e.g., B2B SaaS founders, enterprise CTOs, small business owners…"
+              rows={2}
+              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-purple-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white transition-colors resize-y"
+            />
+          </div>
+
+          {/* Goals */}
+          <div className="mb-4">
+            <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
+              Goals &amp; Methodology
+            </label>
+            <textarea
+              value={formData.goals}
+              onChange={(e) => handleFieldChange('goals', e.target.value)}
+              placeholder="What are you working toward? How do you approach your work?…"
+              rows={3}
+              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-purple-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white transition-colors resize-y"
+            />
+          </div>
+
+          {/* Achievements */}
+          <div className="mb-4">
+            <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
+              Key Achievements
+            </label>
+            <textarea
+              value={formData.achievements}
+              onChange={(e) => handleFieldChange('achievements', e.target.value)}
+              placeholder="Notable results, milestones, credentials, or recognitions…"
+              rows={3}
+              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-purple-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white transition-colors resize-y"
+            />
+          </div>
+        </div>
+      )}
+
+      {/* ── Writing Samples Section ──────────────────────────────────────── */}
+      {activeSection === 'writing' && (
+        <div>
+          <p className="text-xs text-gray-500 dark:text-gray-400 mb-3">
+            Provide writing samples so the AI can replicate your voice and style. LinkedIn posts are required; article and conversation samples are optional but improve accuracy.
+          </p>
+
+          {/* LinkedIn Post samples (required) */}
+          {(['textSample1', 'textSample2', 'textSample3'] as const).map((field, idx) => (
+            <div key={field} className="mb-4">
+              <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
+                LinkedIn Post {idx + 1} <span className="text-red-500">*</span>
+                <span className={`float-right font-normal ${
+                  wordCounts[idx] > MAX_WORDS ? 'text-red-500' : 'text-gray-400 dark:text-gray-500'
+                }`}>
+                  {wordCounts[idx]}/{MAX_WORDS} words
+                </span>
+              </label>
+              <textarea
+                value={formData[field]}
+                onChange={(e) => handleFieldChange(field, e.target.value)}
+                placeholder={`Paste one of your LinkedIn posts…`}
+                rows={5}
+                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-purple-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white transition-colors resize-y"
+              />
+            </div>
+          ))}
+
+          {/* Article sample (optional) */}
+          <div className="mb-4">
+            <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
+              Article / Blog Sample
+              <span className="ml-1 text-gray-400 dark:text-gray-500 font-normal">(optional)</span>
+            </label>
+            <textarea
+              value={formData.articleSample}
+              onChange={(e) => handleFieldChange('articleSample', e.target.value)}
+              placeholder="Paste an excerpt from a blog post, newsletter, or article you've written…"
+              rows={5}
+              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-purple-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white transition-colors resize-y"
+            />
+          </div>
+
+          {/* Conversation sample (optional) */}
+          <div className="mb-4">
+            <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
+              Conversation Sample
+              <span className="ml-1 text-gray-400 dark:text-gray-500 font-normal">(optional)</span>
+            </label>
+            <textarea
+              value={formData.conversationSample}
+              onChange={(e) => handleFieldChange('conversationSample', e.target.value)}
+              placeholder="Paste examples of how you write in DMs, chats, or casual messages…"
+              rows={4}
+              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-purple-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white transition-colors resize-y"
+            />
+          </div>
+        </div>
+      )}
+
+      {/* Generate Brand Profile button */}
       <button
         type="button"
         onClick={handleGetSummary}
         disabled={loading || !socket?.connected}
         className="w-full px-4 py-2 text-sm font-medium text-white bg-purple-600 rounded-md hover:bg-purple-700 focus:outline-none focus:ring-2 focus:ring-purple-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors mb-4"
       >
-        {loading ? 'Generating Summary…' : 'Get Style Summary'}
+        {loading ? 'Generating Brand Profile…' : 'Generate Brand Profile'}
       </button>
+
+      {/* Background Summary display/edit */}
+      {(formData.backgroundSummary || summaryResponse) && (
+        <div className="mb-4">
+          <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
+            Background Summary
+            {summaryResponse?.status === 'pending' && (
+              <span className="ml-2 text-yellow-600 dark:text-yellow-400 font-normal">
+                Generating…
+              </span>
+            )}
+          </label>
+          <textarea
+            value={formData.backgroundSummary}
+            onChange={(e) => handleFieldChange('backgroundSummary', e.target.value)}
+            placeholder="Professional background summary will appear here after generation…"
+            rows={6}
+            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-purple-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white transition-colors resize-y"
+          />
+        </div>
+      )}
 
       {/* Style Summary display/edit */}
       {(formData.styleSummary || summaryResponse) && (
@@ -240,7 +423,7 @@ export default function VoiceContextForm({
           <textarea
             value={formData.styleSummary}
             onChange={(e) => handleFieldChange('styleSummary', e.target.value)}
-            placeholder="Style summary will appear here after generation…"
+            placeholder="Writing style summary will appear here after generation…"
             rows={8}
             className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-purple-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white transition-colors resize-y"
           />
@@ -268,7 +451,7 @@ export default function VoiceContextForm({
         disabled={saving || !formData.styleSummary.trim()}
         className="w-full px-4 py-2 text-sm font-medium text-white bg-green-600 rounded-md hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
       >
-        {saving ? 'Saving…' : 'Save Voice Context'}
+        {saving ? 'Saving…' : 'Save Brand Profile'}
       </button>
     </div>
   );

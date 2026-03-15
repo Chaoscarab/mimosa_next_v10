@@ -9,6 +9,13 @@ export interface CreateVoiceContextInput {
   textSample2: string;
   textSample3: string;
   styleSummary?: string;
+  backgroundSummary?: string;
+  role?: string;
+  targetAudience?: string;
+  goals?: string;
+  achievements?: string;
+  articleSample?: string;
+  conversationSample?: string;
 }
 
 export interface UpdateVoiceContextInput {
@@ -16,6 +23,13 @@ export interface UpdateVoiceContextInput {
   textSample2?: string;
   textSample3?: string;
   styleSummary?: string;
+  backgroundSummary?: string;
+  role?: string;
+  targetAudience?: string;
+  goals?: string;
+  achievements?: string;
+  articleSample?: string;
+  conversationSample?: string;
   formState?: string;
 }
 
@@ -51,6 +65,13 @@ export const upsertVoiceContext = async (data: CreateVoiceContextInput) => {
         textSample2: data.textSample2,
         textSample3: data.textSample3,
         styleSummary: data.styleSummary ?? undefined,
+        backgroundSummary: data.backgroundSummary ?? undefined,
+        role: data.role ?? undefined,
+        targetAudience: data.targetAudience ?? undefined,
+        goals: data.goals ?? undefined,
+        achievements: data.achievements ?? undefined,
+        articleSample: data.articleSample ?? undefined,
+        conversationSample: data.conversationSample ?? undefined,
       },
       create: {
         mediaAccountId: data.mediaAccountId,
@@ -58,6 +79,13 @@ export const upsertVoiceContext = async (data: CreateVoiceContextInput) => {
         textSample2: data.textSample2,
         textSample3: data.textSample3,
         styleSummary: data.styleSummary ?? null,
+        backgroundSummary: data.backgroundSummary ?? null,
+        role: data.role ?? null,
+        targetAudience: data.targetAudience ?? null,
+        goals: data.goals ?? null,
+        achievements: data.achievements ?? null,
+        articleSample: data.articleSample ?? null,
+        conversationSample: data.conversationSample ?? null,
       },
     });
 

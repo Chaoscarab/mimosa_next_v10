@@ -39,12 +39,20 @@ export interface VoiceContextFormData {
   textSample2: string;
   textSample3: string;
   styleSummary: string;
+  backgroundSummary: string;
+  role: string;
+  targetAudience: string;
+  goals: string;
+  achievements: string;
+  articleSample: string;
+  conversationSample: string;
 }
 
 export interface VoiceContextSummaryResponse {
   uuid: string;
   status: 'pending' | 'success' | 'error' | string;
   summary?: string;
+  backgroundSummary?: string;
   message?: string;
 }
 
