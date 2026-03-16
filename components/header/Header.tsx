@@ -83,16 +83,7 @@ export default function Header({
                 priority
               />
             </Link>
-            {showNavigation && (
-              <nav className="hidden lg:flex space-x-6 xl:space-x-8">
-                <Link 
-                  href="/" 
-                  className={`text-sm ${currentPage === 'dashboard' ? 'text-gray-900 dark:text-white font-medium' : 'text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'}`}
-                >
-                  Dashboard
-                </Link>
-              </nav>
-            )}
+
           </div>
           
           {isAuthenticated ? (
@@ -122,19 +113,7 @@ export default function Header({
           )}
         </div>
         
-        {/* Mobile Navigation */}
-        {showNavigation && isAuthenticated && (
-          <nav className="lg:hidden border-t border-gray-200 dark:border-gray-700 py-2">
-            <div className="flex space-x-6 overflow-x-auto">
-              <Link 
-                href="/" 
-                className={`text-sm whitespace-nowrap ${currentPage === 'dashboard' ? 'text-gray-900 dark:text-white font-medium' : 'text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'}`}
-              >
-                Dashboard
-              </Link>
-            </div>
-          </nav>
-        )}
+
       </div>
     </header>
   );
