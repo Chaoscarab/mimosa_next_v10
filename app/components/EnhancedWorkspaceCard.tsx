@@ -42,9 +42,6 @@ interface EnhancedWorkspaceCardProps {
 export default function EnhancedWorkspaceCard({ workspace }: EnhancedWorkspaceCardProps) {
   const [activeTab, setActiveTab] = useState<'accounts' | 'posts'>('accounts');
 
-  // Scheduled posts count - will be fetched from database in future
-  const scheduledPostsCount = 0;
-
   return (
     <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
       {/* Workspace Header */}
@@ -98,7 +95,7 @@ export default function EnhancedWorkspaceCard({ workspace }: EnhancedWorkspaceCa
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
               </svg>
-              Activity ({scheduledPostsCount})
+              Notifications
             </span>
           </button>
         </nav>
@@ -145,20 +142,6 @@ export default function EnhancedWorkspaceCard({ workspace }: EnhancedWorkspaceCa
                         </span>
                       </div>
                     </div>
-                  </div>
-                  <div className="flex items-center space-x-2">
-                    {account.status === 'connected' && (
-                      <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-                    )}
-                    <button 
-                      className="p-2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors"
-                      title="Account options"
-                      aria-label="Account options"
-                    >
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z" />
-                      </svg>
-                    </button>
                   </div>
                 </div>
               ))

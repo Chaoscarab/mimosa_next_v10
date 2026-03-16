@@ -59,7 +59,7 @@ export default async function Dashboard({ user }: DashboardProps) {
 
         {/* Quick Stats */}
         {workspaces && workspaces.length > 0 && (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
             <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
               <div className="flex items-center">
                 <div className="shrink-0">
@@ -94,21 +94,6 @@ export default async function Dashboard({ user }: DashboardProps) {
               </div>
             </div>
 
-            <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-              <div className="flex items-center">
-                <div className="shrink-0">
-                  <div className="w-8 h-8 bg-purple-100 dark:bg-purple-900/20 rounded-lg flex items-center justify-center">
-                    <svg className="w-5 h-5 text-purple-600 dark:text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                  </div>
-                </div>
-                <div className="ml-4">
-                  <p className="text-2xl font-semibold text-gray-900 dark:text-white">12</p>
-                  <p className="text-sm text-gray-600 dark:text-gray-400">Scheduled Posts</p>
-                </div>
-              </div>
-            </div>
           </div>
         )}
 
