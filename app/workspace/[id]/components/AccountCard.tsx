@@ -6,6 +6,7 @@ import { useWorkerEvent } from '@/lib/redux/hooks/useWorkerEvent';
 import WorkerControls from './WorkerControls';
 import AddActionForm from './addActionForm';
 import ProcessesPanel from './ProcessesPanel';
+import VoiceContextForm from './addActionForm/sections/VoiceContextForm';
 import type { ActionSubmitResult } from './addActionForm/types';
 
 // ── Provider logos ───────────────────────────────────────────────────────────
@@ -126,6 +127,7 @@ export default function AccountCard({
   const [workerStatus, setWorkerStatus] = useState<string | undefined>(undefined);
   const [logEntries, setLogEntries] = useState<LogEntry[]>([]);
   const [showAddAction, setShowAddAction] = useState(false);
+  const [showVoiceModal, setShowVoiceModal] = useState(false);
   const notificationsSeeded = useRef(false);
 
   const accountStatus = account.status || 'connected';
@@ -245,8 +247,15 @@ export default function AccountCard({
           </div>
         </div>
 
-        {/* Right: status badge + expand arrow */}
+        {/* Right: calibrate voice + status badge + expand arrow */}
         <div className="flex items-center space-x-2 flex-shrink-0">
+          <button
+            onClick={(e) => { e.stopPropagation(); setShowVoiceModal(true); }}
+            className="px-2.5 py-1 text-xs font-medium bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 rounded-md hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition-colors"
+          >
+            Calibrate Voice
+          </button>
+
           <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${statusCfg.color}`}>
             {statusCfg.label}
           </span>
@@ -384,6 +393,42 @@ export default function AccountCard({
             accountProvider={account.provider}
             workspaceId={workspace.id}
           />
+        </div>
+      )}
+    </div>
+
+      {/* ── Voice Context Modal ──────────────────────────────────────────── */}
+      {showVoiceModal && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+          <div className="bg-white dark:bg-gray-800 rounded-lg shadow-xl max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+            <div className="p-6">
+              <div className="flex items-center justify-between mb-6">
+                <div>
+                  <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
+                    Calibrate Voice
+                  </h2>
+                  <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                    {account.provider} • {account.name ?? account.provider}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowVoiceModal(false)}
+                  className="p-1.5 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 rounded-md hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+                >
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+              <VoiceContextForm
+                socket={socket}
+                mediaAccountId={account.id}
+                workspaceId={workspace.id}
+                onSaved={() => setShowVoiceModal(false)}
+              />
+            </div>
+          </div>
         </div>
       )}
     </div>

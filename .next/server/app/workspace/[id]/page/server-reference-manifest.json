@@ -3,7 +3,7 @@
     "4017e51a1b01cb516b8bf8be639a52cc52389c35bb": {
       "workers": {
         "app/workspace/[id]/page": {
-          "moduleId": 37325,
+          "moduleId": 3836,
           "async": true,
           "exportedName": "saltAndHash",
           "filename": "global_actions/auth/saltAndHash.ts"
@@ -18,7 +18,7 @@
     "6073f20225e65c7d34207653459aa06775530b81a8": {
       "workers": {
         "app/workspace/[id]/page": {
-          "moduleId": 37325,
+          "moduleId": 3836,
           "async": true,
           "exportedName": "verifyPassword",
           "filename": "global_actions/auth/saltAndHash.ts"
@@ -33,7 +33,7 @@
     "00157f8b65ff1add93ac03665d1e82c25dc49500c0": {
       "workers": {
         "app/workspace/[id]/page": {
-          "moduleId": 37325,
+          "moduleId": 3836,
           "async": true,
           "exportedName": "logout",
           "filename": "global_actions/auth/auth.ts"
@@ -44,36 +44,6 @@
       },
       "exportedName": "logout",
       "filename": "global_actions/auth/auth.ts"
-    },
-    "40faeb32aba824877e37976eae174e2335fed0b122": {
-      "workers": {
-        "app/workspace/[id]/page": {
-          "moduleId": 37325,
-          "async": true,
-          "exportedName": "upsertVoiceContext",
-          "filename": "global_actions/database/voiceContextCRUD.ts"
-        }
-      },
-      "layer": {
-        "app/workspace/[id]/page": "action-browser"
-      },
-      "exportedName": "upsertVoiceContext",
-      "filename": "global_actions/database/voiceContextCRUD.ts"
-    },
-    "4062a0308611f41559fd1aacbe71672ab8dffccad5": {
-      "workers": {
-        "app/workspace/[id]/page": {
-          "moduleId": 37325,
-          "async": true,
-          "exportedName": "getVoiceContext",
-          "filename": "global_actions/database/voiceContextCRUD.ts"
-        }
-      },
-      "layer": {
-        "app/workspace/[id]/page": "action-browser"
-      },
-      "exportedName": "getVoiceContext",
-      "filename": "global_actions/database/voiceContextCRUD.ts"
     }
   },
   "edge": {}
