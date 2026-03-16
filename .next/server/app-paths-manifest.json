@@ -1,0 +1,18 @@
+{
+  "/_global-error/page": "app/_global-error/page.js",
+  "/_not-found/page": "app/_not-found/page.js",
+  "/api/auth/[...nextauth]/route": "app/api/auth/[...nextauth]/route.js",
+  "/api/auth/socket-token/route": "app/api/auth/socket-token/route.js",
+  "/api/unipile/hosted-auth/route": "app/api/unipile/hosted-auth/route.js",
+  "/api/user/friend-code/route": "app/api/user/friend-code/route.js",
+  "/api/workspaces/add-member/route": "app/api/workspaces/add-member/route.js",
+  "/api/workspaces/route": "app/api/workspaces/route.js",
+  "/auth/signin/page": "app/auth/signin/page.js",
+  "/auth/signup/page": "app/auth/signup/page.js",
+  "/contact/page": "app/contact/page.js",
+  "/favicon.ico/route": "app/favicon.ico/route.js",
+  "/page": "app/page.js",
+  "/terms/page": "app/terms/page.js",
+  "/workspace/[id]/page": "app/workspace/[id]/page.js",
+  "/workspace/create/page": "app/workspace/create/page.js"
+}

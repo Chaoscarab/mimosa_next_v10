@@ -395,7 +395,6 @@ export default function AccountCard({
           />
         </div>
       )}
-    </div>
 
       {/* ── Voice Context Modal ──────────────────────────────────────────── */}
       {showVoiceModal && (
