@@ -7,6 +7,7 @@ import WorkerControls from './WorkerControls';
 import AddActionForm from './addActionForm';
 import ProcessesPanel from './ProcessesPanel';
 import VoiceContextForm from './addActionForm/sections/VoiceContextForm';
+import { getVoiceContext } from '@/global_actions/database/voiceContextCRUD';
 import type { ActionSubmitResult } from './addActionForm/types';
 
 // ── Provider logos ───────────────────────────────────────────────────────────
@@ -128,7 +129,15 @@ export default function AccountCard({
   const [logEntries, setLogEntries] = useState<LogEntry[]>([]);
   const [showAddAction, setShowAddAction] = useState(false);
   const [showVoiceModal, setShowVoiceModal] = useState(false);
+  const [hasVoiceProfile, setHasVoiceProfile] = useState(false);
   const notificationsSeeded = useRef(false);
+
+  // ── Check if voice profile exists ──────────────────────────────────────────
+  useEffect(() => {
+    getVoiceContext(account.id).then(({ result }) => {
+      setHasVoiceProfile(!!(result?.styleSummary || result?.textSample1));
+    });
+  }, [account.id]);
 
   const accountStatus = account.status || 'connected';
   const statusCfg = accountStatusConfig[accountStatus] ?? accountStatusConfig.connected;
@@ -218,7 +227,7 @@ export default function AccountCard({
     <div className="bg-gray-50 dark:bg-gray-700/60 rounded-lg border border-gray-200 dark:border-gray-600 overflow-hidden">
       {/* ── Row header ─────────────────────────────────────────────────────── */}
       <div className="flex items-center justify-between p-3 gap-3">
-        {/* Left: logo + name + status text */}
+        {/* Left: logo + name + status text + calibrate voice */}
         <div className="flex items-center space-x-3 flex-1 min-w-0">
           <div className="flex-shrink-0">
             {providerLogos[account.provider] ?? (
@@ -245,17 +254,29 @@ export default function AccountCard({
               )}
             </div>
           </div>
-        </div>
 
-        {/* Right: calibrate voice + status badge + expand arrow */}
-        <div className="flex items-center space-x-2 flex-shrink-0">
+          {/* Calibrate Voice button */}
           <button
             onClick={(e) => { e.stopPropagation(); setShowVoiceModal(true); }}
-            className="px-2.5 py-1 text-xs font-medium bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 rounded-md hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition-colors"
+            className="flex items-center space-x-1.5 px-2.5 py-1 text-xs font-medium rounded-md border border-indigo-200 dark:border-indigo-700 bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 hover:border-indigo-300 dark:hover:border-indigo-600 hover:shadow-sm active:bg-indigo-200 dark:active:bg-indigo-900/70 transition-all cursor-pointer flex-shrink-0"
           >
-            Calibrate Voice
+            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.066 2.573c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.573 1.066c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.066-2.573c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+            <span>Calibrate Voice</span>
+            {hasVoiceProfile ? (
+              <svg className="w-3.5 h-3.5 text-green-500" fill="currentColor" viewBox="0 0 20 20">
+                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+              </svg>
+            ) : (
+              <div className="w-3 h-3 rounded-full border-2 border-gray-300 dark:border-gray-500" />
+            )}
           </button>
+        </div>
 
+        {/* Right: status badge + expand arrow */}
+        <div className="flex items-center space-x-2 flex-shrink-0">
           <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${statusCfg.color}`}>
             {statusCfg.label}
           </span>
@@ -424,7 +445,10 @@ export default function AccountCard({
                 socket={socket}
                 mediaAccountId={account.id}
                 workspaceId={workspace.id}
-                onSaved={() => setShowVoiceModal(false)}
+                onSaved={() => {
+                  setHasVoiceProfile(true);
+                  setShowVoiceModal(false);
+                }}
               />
             </div>
           </div>

@@ -418,7 +418,6 @@ export default function WorkspacePage() {
                       onReconnect={handleReconnectAccount}
                       onDelete={handleDeleteAccount}
                       onStopRequest={handleStopRequest}
-                      defaultExpanded
                       showProcesses
                     />
                   ))
