@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { useSocket } from '@/lib/socket/SocketProvider';
 import { useWorkerEvent } from '@/lib/redux/hooks/useWorkerEvent';
 import WorkerControls from './WorkerControls';
@@ -126,6 +126,7 @@ export default function AccountCard({
   const [workerStatus, setWorkerStatus] = useState<string | undefined>(undefined);
   const [logEntries, setLogEntries] = useState<LogEntry[]>([]);
   const [showAddAction, setShowAddAction] = useState(false);
+  const notificationsSeeded = useRef(false);
 
   const accountStatus = account.status || 'connected';
   const statusCfg = accountStatusConfig[accountStatus] ?? accountStatusConfig.connected;
@@ -176,6 +177,18 @@ export default function AccountCard({
       );
     } else if (type === 'error') {
       addLog((data as { message?: string })?.message ?? 'An error occurred', 'error');
+    } else if (type === 'account_activity_response' && !notificationsSeeded.current) {
+      const activityData = data as { notifications?: { id: number; message: string; type: string; updated_at: string }[] };
+      if (activityData.notifications && activityData.notifications.length > 0) {
+        notificationsSeeded.current = true;
+        const persistedEntries: LogEntry[] = activityData.notifications.map((n) => ({
+          id: `persisted_${n.id}`,
+          message: n.message,
+          type: (n.type === 'Error' ? 'error' : 'info') as LogEntry['type'],
+          timestamp: new Date(n.updated_at),
+        }));
+        setLogEntries((prev) => [...prev, ...persistedEntries].slice(0, 100));
+      }
     }
   }, [event]);
 

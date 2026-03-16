@@ -24,6 +24,16 @@ interface AccountActivity {
   activeCampaigns: Campaign[];
   completedCampaigns: Campaign[];
   inactiveCampaigns: Campaign[];
+  notifications?: WorkerNotification[];
+}
+
+interface WorkerNotification {
+  id: number;
+  worker_id: string;
+  message: string;
+  type: string;
+  created_at: string;
+  updated_at: string;
 }
 
 interface ScheduledPost {
