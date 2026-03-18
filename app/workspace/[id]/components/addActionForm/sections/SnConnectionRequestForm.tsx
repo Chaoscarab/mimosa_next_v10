@@ -5,8 +5,8 @@ import { useSession } from 'next-auth/react';
 import { useSocket } from '@/lib/socket/SocketProvider';
 import { v4 as uuidv4 } from 'uuid';
 
-import SNPeopleSearchParamsList from './searchForm/structure/SNPeopleSearchParamsList';
-import type { GetParams } from './searchForm/structure/SNPeopleSearchParamsList';
+import SNPeopleSearchParamsList from './searchForm/structure/SNPeopleSearch/SNPeopleSearchParamsList';
+import type { GetParams } from './searchForm/structure/SNPeopleSearch/SNPeopleSearchParamsList';
 import type { ItemProperties } from './searchForm/input_fields/parameterSearch/ParameterItem';
 import ParameterDisplay from './searchForm/input_fields/parameterSearch/parameterDisplay';
 import StringField from './searchForm/input_fields/stringField';

@@ -137,6 +137,7 @@ model MediaAccount {
   invitesReceivedSynced          Boolean                          @default(false)
   status                         String                           @default("connected")
   subscriptionStatus             String                           @default("active")
+  cleanedCompleted               DateTime?
   incidentTrackers               IncidentTracker[]
   voiceContext                   VoiceContext?
 
