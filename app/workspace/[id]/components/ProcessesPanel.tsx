@@ -5,6 +5,7 @@ import { useSocket } from '@/lib/socket/SocketProvider';
 import type { WorkerEvent } from '@/lib/redux/hooks/useWorkerEvent';
 import PostForm from './addActionForm/sections/PostForm';
 import type { PostFormData, MediaFileEntry } from './addActionForm/types';
+import { zonedTimeToUtc, utcToZonedParts } from '@/lib/utils';
 
 // ── Types ────────────────────────────────────────────────────────────────────
 
@@ -219,7 +220,7 @@ export default function ProcessesPanel({
   const handleUpdatePost = useCallback(async (postId: string, postData: PostFormData) => {
     const servicesUrl = process.env.NEXT_PUBLIC_SERVICES_URL ?? 'https://services.mimosamessenger.com';
     const token = await getServicesToken({ workspaceId, accountId: mediaAccountId, accountProvider });
-    const scheduledDateTime = new Date(`${postData.scheduledDate}T${postData.scheduledTime}`);
+    const scheduledDateTime = zonedTimeToUtc(`${postData.scheduledDate}T${postData.scheduledTime}`, postData.timezone);
     const res = await fetch(`${servicesUrl}/api/lnPost/update`, {
       method: 'POST',
       headers: {
@@ -463,10 +464,11 @@ function AccountActivitySection({
               <div key={post.id} className="text-xs p-2 bg-white dark:bg-gray-800 rounded border border-gray-100 dark:border-gray-700">
                 <div className="flex items-center justify-between mb-1">
                   <span className="text-gray-500 dark:text-gray-400">
-                    {post.postDate ? new Date(post.postDate).toLocaleDateString() : 'No date'}
+                    {post.postDate ? new Date(post.postDate).toLocaleDateString([], { timeZone: post.timezone || undefined }) : 'No date'}
                     {post.postDate && (
                       <span className="ml-1 text-gray-400">
-                        {new Date(post.postDate).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                        {new Date(post.postDate).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', timeZone: post.timezone || undefined })}
+                        {post.timezone && <span className="ml-1 text-gray-400 text-[10px]">({post.timezone.split('/').pop()?.replace('_', ' ')})</span>}
                       </span>
                     )}
                   </span>
@@ -544,7 +546,9 @@ function AccountActivitySection({
             {activity.completedPosts.map((post) => (
               <div key={post.id} className="text-xs p-2 bg-white dark:bg-gray-800 rounded border border-gray-100 dark:border-gray-700">
                 <div className="flex items-center justify-between mb-1">
-                  <span className="text-gray-500 dark:text-gray-400">Posted: {new Date(post.posted).toLocaleDateString()}</span>
+                  <span className="text-gray-500 dark:text-gray-400">Posted: {new Date(post.posted).toLocaleDateString([], { timeZone: post.timezone || undefined })}
+                    <span className="ml-1 text-gray-400">{new Date(post.posted).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', timeZone: post.timezone || undefined })}</span>
+                  </span>
                   <span className="text-green-500 text-[10px]">&#10003; Posted</span>
                 </div>
                 <p className="text-gray-700 dark:text-gray-300 line-clamp-2">{post.text || '(No text)'}</p>
@@ -639,13 +643,15 @@ function EditPostModal({
   onClose: () => void;
   onSave: (data: PostFormData) => Promise<void>;
 }) {
+  const tz = post.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone;
   const postDate = post.postDate ? new Date(post.postDate) : null;
+  const zonedParts = postDate ? utcToZonedParts(postDate, tz) : null;
   const [formData, setFormData] = useState<PostFormData>({
     title: '',
     content: post.text || '',
-    scheduledDate: postDate ? postDate.toISOString().split('T')[0] : '',
-    scheduledTime: postDate ? postDate.toTimeString().slice(0, 5) : '',
-    timezone: post.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone,
+    scheduledDate: zonedParts?.date ?? '',
+    scheduledTime: zonedParts?.time ?? '',
+    timezone: tz,
     externalLink: post.externalLink || '',
   });
   const [mediaFiles] = useState<MediaFileEntry[]>([]);

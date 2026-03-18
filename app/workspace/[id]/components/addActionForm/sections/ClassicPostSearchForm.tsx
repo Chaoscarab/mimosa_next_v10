@@ -4,7 +4,6 @@ import { useState, useEffect, useMemo, useCallback } from 'react';
 import { useSession } from 'next-auth/react';
 import { useSocket } from '@/lib/socket/SocketProvider';
 import { v4 as uuidv4 } from 'uuid';
-
 import CPostSearchParamsList from './searchForm/structure/CPostSearch/CPostSearchParamsList';
 import type { GetParams } from './searchForm/structure/CPostSearch/CPostSearchParamsList';
 import type { ItemProperties } from './searchForm/input_fields/parameterSearch/ParameterItem';

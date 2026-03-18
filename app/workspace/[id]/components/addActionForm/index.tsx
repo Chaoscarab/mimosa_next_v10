@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useSocket } from '@/lib/socket/SocketProvider';
+import { zonedTimeToUtc } from '@/lib/utils';
 
 import ActionTypeSelector from './sections/ActionTypeSelector';
 import PostForm from './sections/PostForm';
@@ -87,8 +88,9 @@ export default function AddActionForm({
         // ── LinkedIn post → REST API on services server ─────────────────────
         const jwtToken = await getServicesToken({ workspaceId, accountId, accountProvider });
 
-        const scheduledDateTime = new Date(
+        const scheduledDateTime = zonedTimeToUtc(
           `${postData.scheduledDate}T${postData.scheduledTime}`,
+          postData.timezone,
         );
 
         const apiFormData = new FormData();
