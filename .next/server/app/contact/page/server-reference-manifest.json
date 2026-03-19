@@ -9,9 +9,6 @@
           "filename": "global_actions/auth/auth.ts"
         }
       },
-      "layer": {
-        "app/contact/page": "action-browser"
-      },
       "exportedName": "logout",
       "filename": "global_actions/auth/auth.ts"
     }

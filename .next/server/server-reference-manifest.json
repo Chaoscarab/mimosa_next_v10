@@ -27,12 +27,6 @@
           "filename": "global_actions/auth/saltAndHash.ts"
         }
       },
-      "layer": {
-        "app/organization/page": "rsc",
-        "app/page": "rsc",
-        "app/workspace/[id]/page": "rsc",
-        "app/workspace/create/page": "rsc"
-      },
       "filename": "global_actions/auth/saltAndHash.ts",
       "exportedName": "saltAndHash"
     },
@@ -62,12 +56,6 @@
           "exportedName": "verifyPassword",
           "filename": "global_actions/auth/saltAndHash.ts"
         }
-      },
-      "layer": {
-        "app/organization/page": "rsc",
-        "app/page": "rsc",
-        "app/workspace/[id]/page": "rsc",
-        "app/workspace/create/page": "rsc"
       },
       "filename": "global_actions/auth/saltAndHash.ts",
       "exportedName": "verifyPassword"
@@ -111,14 +99,6 @@
           "filename": "global_actions/auth/auth.ts"
         }
       },
-      "layer": {
-        "app/contact/page": "action-browser",
-        "app/organization/page": "action-browser",
-        "app/page": "action-browser",
-        "app/terms/page": "action-browser",
-        "app/workspace/[id]/page": "action-browser",
-        "app/workspace/create/page": "action-browser"
-      },
       "filename": "global_actions/auth/auth.ts",
       "exportedName": "logout"
     },
@@ -131,9 +111,6 @@
           "filename": "global_actions/database/workspaceCRUD.ts"
         }
       },
-      "layer": {
-        "app/page": "rsc"
-      },
       "filename": "global_actions/database/workspaceCRUD.ts",
       "exportedName": "readWorkspaceForUser"
     },
@@ -145,9 +122,6 @@
           "exportedName": "deleteWorkspace",
           "filename": "global_actions/database/workspaceCRUD.ts"
         }
-      },
-      "layer": {
-        "app/page": "rsc"
       },
       "filename": "global_actions/database/workspaceCRUD.ts",
       "exportedName": "deleteWorkspace"
@@ -167,10 +141,6 @@
           "filename": "global_actions/database/workspaceCRUD.ts"
         }
       },
-      "layer": {
-        "app/page": "rsc",
-        "app/workspace/create/page": "action-browser"
-      },
       "filename": "global_actions/database/workspaceCRUD.ts",
       "exportedName": "createWorkspace"
     },
@@ -182,9 +152,6 @@
           "exportedName": "readUsersForWorkspace",
           "filename": "global_actions/database/workspaceCRUD.ts"
         }
-      },
-      "layer": {
-        "app/page": "rsc"
       },
       "filename": "global_actions/database/workspaceCRUD.ts",
       "exportedName": "readUsersForWorkspace"
@@ -198,9 +165,6 @@
           "filename": "global_actions/database/workspaceCRUD.ts"
         }
       },
-      "layer": {
-        "app/page": "rsc"
-      },
       "filename": "global_actions/database/workspaceCRUD.ts",
       "exportedName": "removeMediaAccountFromWorkspace"
     },
@@ -212,9 +176,6 @@
           "exportedName": "addMediaAccountToWorkspace",
           "filename": "global_actions/database/workspaceCRUD.ts"
         }
-      },
-      "layer": {
-        "app/page": "rsc"
       },
       "filename": "global_actions/database/workspaceCRUD.ts",
       "exportedName": "addMediaAccountToWorkspace"
@@ -234,10 +195,6 @@
           "filename": "global_actions/database/workspaceCRUD.ts"
         }
       },
-      "layer": {
-        "app/page": "rsc",
-        "app/workspace/create/page": "action-browser"
-      },
       "filename": "global_actions/database/workspaceCRUD.ts",
       "exportedName": "addUserToWorkspace"
     },
@@ -249,9 +206,6 @@
           "exportedName": "removeUserFromWorkspace",
           "filename": "global_actions/database/workspaceCRUD.ts"
         }
-      },
-      "layer": {
-        "app/page": "rsc"
       },
       "filename": "global_actions/database/workspaceCRUD.ts",
       "exportedName": "removeUserFromWorkspace"
@@ -265,9 +219,6 @@
           "filename": "global_actions/auth/auth.ts"
         }
       },
-      "layer": {
-        "app/auth/signup/page": "action-browser"
-      },
       "filename": "global_actions/auth/auth.ts",
       "exportedName": "registerWithCreds"
     },
@@ -280,9 +231,6 @@
           "filename": "global_actions/database/voiceContextCRUD.ts"
         }
       },
-      "layer": {
-        "app/workspace/[id]/page": "action-browser"
-      },
       "filename": "global_actions/database/voiceContextCRUD.ts",
       "exportedName": "upsertVoiceContext"
     },
@@ -294,9 +242,6 @@
           "exportedName": "getVoiceContext",
           "filename": "global_actions/database/voiceContextCRUD.ts"
         }
-      },
-      "layer": {
-        "app/workspace/[id]/page": "action-browser"
       },
       "filename": "global_actions/database/voiceContextCRUD.ts",
       "exportedName": "getVoiceContext"

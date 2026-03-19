@@ -9,9 +9,6 @@
           "filename": "global_actions/auth/saltAndHash.ts"
         }
       },
-      "layer": {
-        "app/organization/page": "rsc"
-      },
       "exportedName": "saltAndHash",
       "filename": "global_actions/auth/saltAndHash.ts"
     },
@@ -24,9 +21,6 @@
           "filename": "global_actions/auth/saltAndHash.ts"
         }
       },
-      "layer": {
-        "app/organization/page": "rsc"
-      },
       "exportedName": "verifyPassword",
       "filename": "global_actions/auth/saltAndHash.ts"
     },
@@ -38,9 +32,6 @@
           "exportedName": "logout",
           "filename": "global_actions/auth/auth.ts"
         }
-      },
-      "layer": {
-        "app/organization/page": "action-browser"
       },
       "exportedName": "logout",
       "filename": "global_actions/auth/auth.ts"

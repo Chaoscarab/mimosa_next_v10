@@ -9,9 +9,6 @@
           "filename": "global_actions/auth/saltAndHash.ts"
         }
       },
-      "layer": {
-        "app/page": "rsc"
-      },
       "exportedName": "saltAndHash",
       "filename": "global_actions/auth/saltAndHash.ts"
     },
@@ -23,9 +20,6 @@
           "exportedName": "verifyPassword",
           "filename": "global_actions/auth/saltAndHash.ts"
         }
-      },
-      "layer": {
-        "app/page": "rsc"
       },
       "exportedName": "verifyPassword",
       "filename": "global_actions/auth/saltAndHash.ts"
@@ -39,9 +33,6 @@
           "filename": "global_actions/auth/auth.ts"
         }
       },
-      "layer": {
-        "app/page": "action-browser"
-      },
       "exportedName": "logout",
       "filename": "global_actions/auth/auth.ts"
     },
@@ -53,9 +44,6 @@
           "exportedName": "readWorkspaceForUser",
           "filename": "global_actions/database/workspaceCRUD.ts"
         }
-      },
-      "layer": {
-        "app/page": "rsc"
       },
       "exportedName": "readWorkspaceForUser",
       "filename": "global_actions/database/workspaceCRUD.ts"
@@ -69,9 +57,6 @@
           "filename": "global_actions/database/workspaceCRUD.ts"
         }
       },
-      "layer": {
-        "app/page": "rsc"
-      },
       "exportedName": "deleteWorkspace",
       "filename": "global_actions/database/workspaceCRUD.ts"
     },
@@ -83,9 +68,6 @@
           "exportedName": "createWorkspace",
           "filename": "global_actions/database/workspaceCRUD.ts"
         }
-      },
-      "layer": {
-        "app/page": "rsc"
       },
       "exportedName": "createWorkspace",
       "filename": "global_actions/database/workspaceCRUD.ts"
@@ -99,9 +81,6 @@
           "filename": "global_actions/database/workspaceCRUD.ts"
         }
       },
-      "layer": {
-        "app/page": "rsc"
-      },
       "exportedName": "readUsersForWorkspace",
       "filename": "global_actions/database/workspaceCRUD.ts"
     },
@@ -113,9 +92,6 @@
           "exportedName": "removeMediaAccountFromWorkspace",
           "filename": "global_actions/database/workspaceCRUD.ts"
         }
-      },
-      "layer": {
-        "app/page": "rsc"
       },
       "exportedName": "removeMediaAccountFromWorkspace",
       "filename": "global_actions/database/workspaceCRUD.ts"
@@ -129,9 +105,6 @@
           "filename": "global_actions/database/workspaceCRUD.ts"
         }
       },
-      "layer": {
-        "app/page": "rsc"
-      },
       "exportedName": "addMediaAccountToWorkspace",
       "filename": "global_actions/database/workspaceCRUD.ts"
     },
@@ -144,9 +117,6 @@
           "filename": "global_actions/database/workspaceCRUD.ts"
         }
       },
-      "layer": {
-        "app/page": "rsc"
-      },
       "exportedName": "addUserToWorkspace",
       "filename": "global_actions/database/workspaceCRUD.ts"
     },
@@ -158,9 +128,6 @@
           "exportedName": "removeUserFromWorkspace",
           "filename": "global_actions/database/workspaceCRUD.ts"
         }
-      },
-      "layer": {
-        "app/page": "rsc"
       },
       "exportedName": "removeUserFromWorkspace",
       "filename": "global_actions/database/workspaceCRUD.ts"
