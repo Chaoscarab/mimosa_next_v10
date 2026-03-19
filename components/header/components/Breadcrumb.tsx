@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
@@ -14,17 +15,39 @@ interface BreadcrumbProps {
 
 export default function Breadcrumb({ items }: BreadcrumbProps) {
   const pathname = usePathname();
-  
+  const [workspaceNames, setWorkspaceNames] = useState<Record<string, string>>({});
+
+  const segments = pathname.split('/').filter(Boolean);
+
+  // Fetch workspace names for any workspace ID segments in the path
+  useEffect(() => {
+    const wsIndex = segments.indexOf('workspace');
+    const wsId = wsIndex !== -1 ? segments[wsIndex + 1] : undefined;
+    if (!wsId || workspaceNames[wsId]) return;
+
+    fetch('/api/workspaces')
+      .then(res => res.ok ? res.json() : null)
+      .then(data => {
+        if (!data?.workspaces) return;
+        const found = data.workspaces.find((w: { id: string; name: string }) => w.id === wsId);
+        if (found) setWorkspaceNames(prev => ({ ...prev, [wsId]: found.name }));
+      })
+      .catch(() => {});
+  }, [pathname]);
+
   // Generate breadcrumbs from pathname if no items provided
-  const defaultItems: BreadcrumbItem[] = pathname
-    .split('/')
-    .filter(Boolean)
+  const defaultItems: BreadcrumbItem[] = segments
     .map((segment, index, array) => {
       const href = '/' + array.slice(0, index + 1).join('/');
-      const label = segment
-        .split('-')
-        .map(word => word.charAt(0).toUpperCase() + word.slice(1))
-        .join(' ');
+
+      // If this segment is a workspace ID (follows "workspace"), use the name
+      const prevSegment = index > 0 ? array[index - 1] : null;
+      const label = prevSegment === 'workspace' && workspaceNames[segment]
+        ? workspaceNames[segment]
+        : segment
+            .split('-')
+            .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+            .join(' ');
       
       // Last segment is current page (no link); intermediate segments
       // that don't have their own page (e.g. /workspace) point to dashboard
