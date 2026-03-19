@@ -30,6 +30,14 @@
       "namedRegex": "^/api/auth/(?<nxtPnextauth>.+?)(?:/)?$"
     },
     {
+      "page": "/api/sn-people-searches/[id]",
+      "regex": "^/api/sn\\-people\\-searches/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPid": "nxtPid"
+      },
+      "namedRegex": "^/api/sn\\-people\\-searches/(?<nxtPid>[^/]+?)(?:/)?$"
+    },
+    {
       "page": "/workspace/[id]",
       "regex": "^/workspace/([^/]+?)(?:/)?$",
       "routeKeys": {
@@ -62,6 +70,18 @@
       "regex": "^/api/auth/socket\\-token(?:/)?$",
       "routeKeys": {},
       "namedRegex": "^/api/auth/socket\\-token(?:/)?$"
+    },
+    {
+      "page": "/api/connection-messages",
+      "regex": "^/api/connection\\-messages(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/connection\\-messages(?:/)?$"
+    },
+    {
+      "page": "/api/sn-people-searches",
+      "regex": "^/api/sn\\-people\\-searches(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/sn\\-people\\-searches(?:/)?$"
     },
     {
       "page": "/api/unipile/hosted-auth",

@@ -128,6 +128,33 @@ type RouteHandlerConfig<Route extends AppRouteHandlerRoutes = AppRouteHandlerRou
   type __Unused = __Check
 }
 
+// Validate ../../app/api/connection-messages/route.ts
+{
+  type __IsExpected<Specific extends RouteHandlerConfig<"/api/connection-messages">> = Specific
+  const handler = {} as typeof import("../../app/api/connection-messages/route.js")
+  type __Check = __IsExpected<typeof handler>
+  // @ts-ignore
+  type __Unused = __Check
+}
+
+// Validate ../../app/api/sn-people-searches/[id]/route.ts
+{
+  type __IsExpected<Specific extends RouteHandlerConfig<"/api/sn-people-searches/[id]">> = Specific
+  const handler = {} as typeof import("../../app/api/sn-people-searches/[id]/route.js")
+  type __Check = __IsExpected<typeof handler>
+  // @ts-ignore
+  type __Unused = __Check
+}
+
+// Validate ../../app/api/sn-people-searches/route.ts
+{
+  type __IsExpected<Specific extends RouteHandlerConfig<"/api/sn-people-searches">> = Specific
+  const handler = {} as typeof import("../../app/api/sn-people-searches/route.js")
+  type __Check = __IsExpected<typeof handler>
+  // @ts-ignore
+  type __Unused = __Check
+}
+
 // Validate ../../app/api/unipile/hosted-auth/route.ts
 {
   type __IsExpected<Specific extends RouteHandlerConfig<"/api/unipile/hosted-auth">> = Specific
