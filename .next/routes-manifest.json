@@ -78,6 +78,12 @@
       "namedRegex": "^/api/connection\\-messages(?:/)?$"
     },
     {
+      "page": "/api/connection-requests",
+      "regex": "^/api/connection\\-requests(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/connection\\-requests(?:/)?$"
+    },
+    {
       "page": "/api/sn-people-searches",
       "regex": "^/api/sn\\-people\\-searches(?:/)?$",
       "routeKeys": {},

@@ -351,6 +351,7 @@ export default function SnConnectionRequestForm({
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          mediaAccountId,
           peopleSearchId: scheduleForm.selectedPeopleSearchId,
           connectionMessageId: scheduleForm.selectedMessageId,
           scheduledDate: new Date(scheduleForm.selectedDate).toISOString(),

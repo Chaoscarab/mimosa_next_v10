@@ -4,6 +4,7 @@
   "/api/auth/[...nextauth]/route": "/api/auth/[...nextauth]",
   "/api/auth/socket-token/route": "/api/auth/socket-token",
   "/api/connection-messages/route": "/api/connection-messages",
+  "/api/connection-requests/route": "/api/connection-requests",
   "/api/sn-people-searches/[id]/route": "/api/sn-people-searches/[id]",
   "/api/sn-people-searches/route": "/api/sn-people-searches",
   "/api/unipile/hosted-auth/route": "/api/unipile/hosted-auth",
