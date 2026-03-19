@@ -4,6 +4,7 @@ import { readWorkspaceForUser } from "@/global_actions/database/workspaceCRUD";
 import EnhancedWorkspaceCard from "./EnhancedWorkspaceCard";
 import Header from "@/components/header/Header";
 import Breadcrumb from "@/components/header/components/Breadcrumb";
+import BillingWarningBanner from "@/components/header/components/BillingWarningBanner";
 
 interface DashboardProps {
   user: {
@@ -40,6 +41,7 @@ export default async function Dashboard({ user }: DashboardProps) {
 
       {/* Breadcrumb Navigation */}
       <Breadcrumb items={[{ label: 'Dashboard' }]} />
+      <BillingWarningBanner />
 
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 lg:py-8">

@@ -84,10 +84,40 @@
       "namedRegex": "^/api/connection\\-requests(?:/)?$"
     },
     {
+      "page": "/api/organization",
+      "regex": "^/api/organization(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/organization(?:/)?$"
+    },
+    {
+      "page": "/api/organization/checkout",
+      "regex": "^/api/organization/checkout(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/organization/checkout(?:/)?$"
+    },
+    {
+      "page": "/api/organization/status",
+      "regex": "^/api/organization/status(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/organization/status(?:/)?$"
+    },
+    {
+      "page": "/api/organization/subscription",
+      "regex": "^/api/organization/subscription(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/organization/subscription(?:/)?$"
+    },
+    {
       "page": "/api/sn-people-searches",
       "regex": "^/api/sn\\-people\\-searches(?:/)?$",
       "routeKeys": {},
       "namedRegex": "^/api/sn\\-people\\-searches(?:/)?$"
+    },
+    {
+      "page": "/api/stripe/webhook",
+      "regex": "^/api/stripe/webhook(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/stripe/webhook(?:/)?$"
     },
     {
       "page": "/api/unipile/hosted-auth",
@@ -136,6 +166,12 @@
       "regex": "^/favicon\\.ico(?:/)?$",
       "routeKeys": {},
       "namedRegex": "^/favicon\\.ico(?:/)?$"
+    },
+    {
+      "page": "/organization",
+      "regex": "^/organization(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/organization(?:/)?$"
     },
     {
       "page": "/terms",

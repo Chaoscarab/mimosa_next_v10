@@ -25,6 +25,7 @@ model User {
   sessions        Session[]
   is_admin        Boolean         @default(false)
   Authenticator   Authenticator[]
+  organization    Organization?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -32,6 +33,24 @@ model User {
   @@index([email])
   @@index([createdAt])
   @@index([friendCode])
+}
+
+model Organization {
+  id                     String    @id @default(cuid())
+  userId                 String    @unique
+  user                   User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  stripeCustomerId       String?   @unique
+  stripeSubscriptionId   String?   @unique
+  seatCount              Int       @default(1)
+  seatsPendingNextCycle  Int?      // if user wants to change seats for next billing cycle
+  billingStatus          String    @default("none") // "none" | "active" | "past_due" | "canceled" | "grace_period"
+  gracePeriodEnd         DateTime? // set when billing becomes past_due (~30 days later)
+  currentPeriodEnd       DateTime? // tracks when the current billing period ends
+  createdAt              DateTime  @default(now())
+  updatedAt              DateTime  @updatedAt
+
+  @@index([stripeCustomerId])
+  @@index([billingStatus])
 }
 
 model Account {

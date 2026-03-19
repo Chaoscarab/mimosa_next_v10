@@ -2,6 +2,12 @@
   "node": {
     "4017e51a1b01cb516b8bf8be639a52cc52389c35bb": {
       "workers": {
+        "app/organization/page": {
+          "moduleId": 16946,
+          "async": true,
+          "exportedName": "saltAndHash",
+          "filename": "global_actions/auth/saltAndHash.ts"
+        },
         "app/page": {
           "moduleId": 23846,
           "async": true,
@@ -22,6 +28,7 @@
         }
       },
       "layer": {
+        "app/organization/page": "rsc",
         "app/page": "rsc",
         "app/workspace/[id]/page": "rsc",
         "app/workspace/create/page": "rsc"
@@ -31,6 +38,12 @@
     },
     "6073f20225e65c7d34207653459aa06775530b81a8": {
       "workers": {
+        "app/organization/page": {
+          "moduleId": 16946,
+          "async": true,
+          "exportedName": "verifyPassword",
+          "filename": "global_actions/auth/saltAndHash.ts"
+        },
         "app/page": {
           "moduleId": 23846,
           "async": true,
@@ -51,6 +64,7 @@
         }
       },
       "layer": {
+        "app/organization/page": "rsc",
         "app/page": "rsc",
         "app/workspace/[id]/page": "rsc",
         "app/workspace/create/page": "rsc"
@@ -62,6 +76,12 @@
       "workers": {
         "app/contact/page": {
           "moduleId": 11756,
+          "async": true,
+          "exportedName": "logout",
+          "filename": "global_actions/auth/auth.ts"
+        },
+        "app/organization/page": {
+          "moduleId": 16946,
           "async": true,
           "exportedName": "logout",
           "filename": "global_actions/auth/auth.ts"
@@ -93,6 +113,7 @@
       },
       "layer": {
         "app/contact/page": "action-browser",
+        "app/organization/page": "action-browser",
         "app/page": "action-browser",
         "app/terms/page": "action-browser",
         "app/workspace/[id]/page": "action-browser",
