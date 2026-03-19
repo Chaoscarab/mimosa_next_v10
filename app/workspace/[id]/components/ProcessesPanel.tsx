@@ -304,7 +304,21 @@ export default function ProcessesPanel({
 
       {/* ── Right column: Schedule + Activity ──────────────────────────── */}
       <div className="space-y-4">
-        <WorkerScheduleSection schedule={schedule} loading={scheduleLoading} onRefresh={fetchData} />
+        <WorkerScheduleSection
+          schedule={schedule}
+          loading={scheduleLoading}
+          onRefresh={fetchData}
+          onRemoveTask={(trancheIndex, taskType) => {
+            if (!socket?.connected || !mediaAccountId) return;
+            socket.emit('remove_scheduled_task', {
+              mediaAccountId,
+              trancheIndex,
+              taskType,
+            });
+            // Refresh schedule after a short delay to reflect the change
+            setTimeout(fetchData, 1000);
+          }}
+        />
         <AccountActivitySection
           activity={activity}
           loading={activityLoading}
@@ -347,10 +361,12 @@ function WorkerScheduleSection({
   schedule,
   loading,
   onRefresh,
+  onRemoveTask,
 }: {
   schedule: ScheduleData | null;
   loading: boolean;
   onRefresh: () => void;
+  onRemoveTask?: (trancheIndex: number, taskType: string) => void;
 }) {
   const notRunning = schedule?.status === 'not_running';
 
@@ -409,9 +425,20 @@ function WorkerScheduleSection({
                       <span className="text-gray-400 italic">sleep</span>
                     ) : (
                       tranche.map((task, j) => (
-                        <span key={j} className="inline-flex items-center px-1.5 py-0.5 rounded bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300">
+                        <span key={j} className="inline-flex items-center px-1.5 py-0.5 rounded bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 group/task">
                           {friendlyTaskType(task.type)}
                           {task.calls > 1 && <span className="ml-1 text-blue-500 dark:text-blue-400">&times;{task.calls}</span>}
+                          {onRemoveTask && (
+                            <button
+                              onClick={() => onRemoveTask(i, task.type)}
+                              className="ml-1 p-0.5 text-blue-400 hover:text-red-500 opacity-0 group-hover/task:opacity-100 transition-opacity"
+                              title={`Remove ${friendlyTaskType(task.type)} from tranche #${i + 1}`}
+                            >
+                              <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                              </svg>
+                            </button>
+                          )}
                         </span>
                       ))
                     )}
