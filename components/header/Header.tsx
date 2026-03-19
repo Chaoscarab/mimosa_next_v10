@@ -36,15 +36,15 @@ export default function Header({
         <nav className="flex items-center justify-between max-w-7xl mx-auto">
           <div className="flex items-center space-x-2">
             <Link href="/" className="flex items-center space-x-2">
-              <span className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">Mimosa Messenger</span>
+              <span className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">Mimosa</span>
               <Image
-                src="/mimosa.svg"
+                src="/mimosa-color.svg"
                 alt="Mimosa Logo"
                 width={32}
                 height={32}
                 priority
               />
-              <span className="text-xl sm:text-2xl font-medium text-gray-700 dark:text-gray-300">messenger</span>
+              <span className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">Messenger</span>
             </Link>
           </div>
           <div className="flex items-center space-x-2 sm:space-x-4">
@@ -74,14 +74,15 @@ export default function Header({
         <div className="flex justify-between items-center py-3 sm:py-4">
           <div className="flex items-center space-x-2 sm:space-x-4">
             <Link href="/" className="flex items-center space-x-2">
-              <span className="text-lg sm:text-xl font-bold text-gray-900 dark:text-white">Mimosa Messenger</span>
+              <span className="text-lg sm:text-xl font-bold text-gray-900 dark:text-white">Mimosa</span>
               <Image
-                src="/mimosa.svg"
+                src="/mimosa-color.svg"
                 alt="Mimosa Messenger Logo"
                 width={28}
                 height={28}
                 priority
               />
+              <span className="text-lg sm:text-xl font-bold text-gray-900 dark:text-white">Messenger</span>
             </Link>
 
           </div>

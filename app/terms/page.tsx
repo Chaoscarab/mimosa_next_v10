@@ -150,8 +150,9 @@ export default function TermsPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
           <div className="flex flex-col sm:flex-row justify-between items-center">
             <div className="flex items-center space-x-2 mb-4 sm:mb-0">
-              <span className="text-lg font-bold text-gray-900 dark:text-white">Mimosa Messenger</span>
-              <Image src="/mimosa.svg" alt="Mimosa Messenger Logo" width={24} height={24} />
+              <span className="text-lg font-bold text-gray-900 dark:text-white">Mimosa</span>
+              <Image src="/mimosa-color.svg" alt="Mimosa Messenger Logo" width={24} height={24} />
+              <span className="text-lg font-bold text-gray-900 dark:text-white">Messenger</span>
             </div>
             <div className="flex flex-wrap justify-center sm:justify-end space-x-4 sm:space-x-6 text-xs sm:text-sm text-gray-600 dark:text-gray-400">
               <Link href="/privacy" className="hover:text-gray-900 dark:hover:text-white mb-2 sm:mb-0">Privacy Policy</Link>
