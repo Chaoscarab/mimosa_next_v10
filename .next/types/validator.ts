@@ -191,6 +191,24 @@ type RouteHandlerConfig<Route extends AppRouteHandlerRoutes = AppRouteHandlerRou
   type __Unused = __Check
 }
 
+// Validate ../../app/api/post-engagement-searches/[id]/route.ts
+{
+  type __IsExpected<Specific extends RouteHandlerConfig<"/api/post-engagement-searches/[id]">> = Specific
+  const handler = {} as typeof import("../../app/api/post-engagement-searches/[id]/route.js")
+  type __Check = __IsExpected<typeof handler>
+  // @ts-ignore
+  type __Unused = __Check
+}
+
+// Validate ../../app/api/post-engagement-searches/route.ts
+{
+  type __IsExpected<Specific extends RouteHandlerConfig<"/api/post-engagement-searches">> = Specific
+  const handler = {} as typeof import("../../app/api/post-engagement-searches/route.js")
+  type __Check = __IsExpected<typeof handler>
+  // @ts-ignore
+  type __Unused = __Check
+}
+
 // Validate ../../app/api/sn-people-searches/[id]/route.ts
 {
   type __IsExpected<Specific extends RouteHandlerConfig<"/api/sn-people-searches/[id]">> = Specific

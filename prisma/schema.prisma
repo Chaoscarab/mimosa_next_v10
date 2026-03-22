@@ -159,6 +159,7 @@ model MediaAccount {
   cleanedCompleted               DateTime?
   incidentTrackers               IncidentTracker[]
   voiceContext                   VoiceContext?
+  postEngagementSearches         PostEngagementSearch[]
 
   @@index([workspaceId])
   @@index([provider])
@@ -443,6 +444,28 @@ model SNPeopleSearch {
 
   @@unique([name, mediaAccountId]) // Unique name per media account
   @@map("snpeoplesearch")
+}
+
+model PostEngagementSearch {
+  id             String       @id @default(cuid())
+  mediaAccount   MediaAccount @relation(fields: [mediaAccountId], references: [id], onDelete: Cascade)
+  mediaAccountId String
+  name           String
+  keywords       String?
+  sort_by        String?      // "relevance" | "date"
+  date_posted    String?      // "past_day" | "past_week" | "past_month"
+  content_type   String?      // "videos" | "images" | "live_videos" | "collaborative_articles" | "documents"
+  posted_by      Json?        // {member?: string[], company?: string[], me?: boolean, first_connections?: boolean, people_you_follow?: boolean}
+  mentioning     Json?        // {member?: string[], company?: string[]}
+  author         Json?        // {member?: string[], company?: string[], keywords?: string}
+  isActive       Boolean      @default(false)
+  formState      String?      // "active", "idle"
+  cursor         String?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@unique([name, mediaAccountId])
+  @@map("post_engagement_search")
 }
 
 model VoiceContext {

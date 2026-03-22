@@ -9,6 +9,8 @@
   "/api/organization/route": "/api/organization",
   "/api/organization/status/route": "/api/organization/status",
   "/api/organization/subscription/route": "/api/organization/subscription",
+  "/api/post-engagement-searches/[id]/route": "/api/post-engagement-searches/[id]",
+  "/api/post-engagement-searches/route": "/api/post-engagement-searches",
   "/api/sn-people-searches/[id]/route": "/api/sn-people-searches/[id]",
   "/api/sn-people-searches/route": "/api/sn-people-searches",
   "/api/stripe/webhook/route": "/api/stripe/webhook",

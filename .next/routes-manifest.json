@@ -31,6 +31,14 @@
       "namedRegex": "^/api/auth/(?<nxtPnextauth>.+?)(?:/)?$"
     },
     {
+      "page": "/api/post-engagement-searches/[id]",
+      "regex": "^/api/post\\-engagement\\-searches/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPid": "nxtPid"
+      },
+      "namedRegex": "^/api/post\\-engagement\\-searches/(?<nxtPid>[^/]+?)(?:/)?$"
+    },
+    {
       "page": "/api/sn-people-searches/[id]",
       "regex": "^/api/sn\\-people\\-searches/([^/]+?)(?:/)?$",
       "routeKeys": {
@@ -107,6 +115,12 @@
       "regex": "^/api/organization/subscription(?:/)?$",
       "routeKeys": {},
       "namedRegex": "^/api/organization/subscription(?:/)?$"
+    },
+    {
+      "page": "/api/post-engagement-searches",
+      "regex": "^/api/post\\-engagement\\-searches(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/post\\-engagement\\-searches(?:/)?$"
     },
     {
       "page": "/api/sn-people-searches",
