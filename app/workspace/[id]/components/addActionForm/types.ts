@@ -1,6 +1,6 @@
 // ── Shared types for AddActionForm and all sub-sections ─────────────────────
 
-export type ActionType = 'post' | 'snconnection' | 'connection' | 'testaction' | 'invitetest' | 'voicecontext' | 'postengagement';
+export type ActionType = 'post' | 'snconnection' | 'connection' | 'testaction' | 'invitetest' | 'voicecontext' | 'postengagement' | 'testcomment';
 
 // ── Socket payload shape (v10 contract) ─────────────────────────────────────
 // All action-related socket emits use this envelope.

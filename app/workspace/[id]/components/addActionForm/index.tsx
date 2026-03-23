@@ -10,6 +10,7 @@ import TestActionForm from './sections/TestActionForm';
 import InviteTestForm from './sections/InviteTestForm';
 import SnConnectionRequestForm from './sections/SnConnectionRequestForm';
 import PostEngagementForm from './sections/PostEngagementForm';
+import TestCommentGenerationForm from './sections/TestCommentGenerationForm';
 
 import type {
   AddActionFormProps,
@@ -272,6 +273,14 @@ export default function AddActionForm({
               />
             )}
 
+            {/* Section: Test Comment Generation */}
+            {actionType === 'testcomment' && (
+              <TestCommentGenerationForm
+                mediaAccountId={accountId}
+                workspaceId={workspaceId}
+              />
+            )}
+
             {/* Section: Basic Connection (placeholder — socket emit handled on submit) */}
             {actionType === 'connection' && (
               <div className="mb-6 p-4 bg-gray-50 dark:bg-gray-700/40 border border-gray-200 dark:border-gray-600 rounded-lg text-sm text-gray-600 dark:text-gray-400">
@@ -290,8 +299,8 @@ export default function AddActionForm({
                 Cancel
               </button>
 
-              {/* InviteTest, SnConnection, and PostEngagement manage their own submit — hide the shared button */}
-              {actionType !== 'invitetest' && actionType !== 'snconnection' && actionType !== 'postengagement' && (
+              {/* InviteTest, SnConnection, PostEngagement, and TestComment manage their own submit — hide the shared button */}
+              {actionType !== 'invitetest' && actionType !== 'snconnection' && actionType !== 'postengagement' && actionType !== 'testcomment' && (
                 <button
                   type="submit"
                   disabled={submitting || postSubmitDisabled}

@@ -13,6 +13,7 @@ const ACTION_OPTIONS: ActionOption[] = [
   { value: 'post',             label: 'Create Post',             description: 'Schedule a social media post' },
   { value: 'snconnection',     label: 'SN Connection Request',   description: 'Sales Navigator targeted LinkedIn connection campaign' },
   { value: 'postengagement',   label: 'Post Engagement',         description: 'Search and engage with LinkedIn posts' },
+  { value: 'testcomment',      label: 'Test Comment Generation', description: 'Test LLM voice-matched comment quality' },
 ];
 
 interface ActionTypeSelectorProps {
