@@ -1,5 +1,4 @@
 import React from "react"
-import { Input } from "../ui/input"
 import EntitySearchSelector from "../../elements/EntitySearchSelector"
 
 type ParamObj = { id: string; label: string }
@@ -7,7 +6,6 @@ type ParamObj = { id: string; label: string }
 type AuthorValue = {
     member?: ParamObj[]
     company?: ParamObj[]
-    keywords?: string
 }
 
 type AuthorProps = {
@@ -32,18 +30,6 @@ const Author: React.FC<AuthorProps> = ({ label, value, onChange, mediaAccountId,
                     <h1 style={{ fontFamily: "'Inter', 'Inter Fallback'", fontStyle: "normal", fontWeight: "bold" }} className="text-gray-200">{label}</h1>
                 </div>
                 <div className="flex flex-col w-full mt-2 space-y-3">
-                    {/* Author keywords */}
-                    <div>
-                        <label className="block text-xs text-gray-400 mb-1">Author Keywords</label>
-                        <Input
-                            type="text"
-                            value={value.keywords ?? ""}
-                            onChange={(e) => setSubField('keywords', e.target.value || undefined)}
-                            placeholder="e.g. CEO, Engineer"
-                            className="bg-gray-700 border-gray-600 text-gray-200 placeholder:text-gray-500"
-                        />
-                    </div>
-
                     {/* Member search — full people search */}
                     <EntitySearchSelector
                         searchType="people"

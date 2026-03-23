@@ -17,7 +17,6 @@ type MentioningObject = {
 type AuthorObject = {
     member?: string[]; //needs id
     company?: string[]; //needs id
-    keywords?: string;
 }
 
 export interface BodyParamsCPostSearch{

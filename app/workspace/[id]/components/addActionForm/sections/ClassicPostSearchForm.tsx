@@ -131,6 +131,29 @@ export default function ClassicPostSearchForm({
     setSearchValues((prev) => ({ ...prev, [field]: value }));
   }, []);
 
+  // ── Build search params for API (extract IDs from ParamObj arrays) ────────
+  const buildSearchPayload = useCallback(() => {
+    const clean: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(searchValues)) {
+      if (v === undefined || v === null || v === '') continue;
+      if (k === 'posted_by' || k === 'mentioning' || k === 'author') {
+        const obj = v as Record<string, unknown>;
+        const mapped: Record<string, unknown> = {};
+        for (const [field, val] of Object.entries(obj)) {
+          if (Array.isArray(val) && val.length > 0 && typeof val[0] === 'object' && 'id' in val[0]) {
+            mapped[field] = val.map((item: { id: string }) => item.id);
+          } else if (val !== undefined && val !== null && val !== false) {
+            mapped[field] = val;
+          }
+        }
+        if (Object.keys(mapped).length > 0) clean[k] = mapped;
+      } else {
+        clean[k] = v;
+      }
+    }
+    return clean;
+  }, [searchValues]);
+
   // ── Param input renderer ─────────────────────────────────────────────────
   const renderParamInput = useCallback((param: ItemProperties) => {
     const value = searchValues[param.field];
@@ -159,25 +182,14 @@ export default function ClassicPostSearchForm({
     const name = (searchValues.name as string)?.trim();
     if (!name) return;
 
-    const clean: Record<string, unknown> = {};
-    for (const [k, v] of Object.entries(searchValues)) {
-      if (v === undefined || v === null) continue;
-      if (Array.isArray(v) && v.length === 0) continue;
-      if (typeof v === 'string' && v === '') continue;
-      // Skip empty sub-objects
-      if (v && typeof v === 'object' && !Array.isArray(v)) {
-        const vals = Object.values(v as Record<string, unknown>);
-        if (vals.length === 0 || vals.every((sv) => sv === undefined || sv === null || (Array.isArray(sv) && sv.length === 0))) continue;
-      }
-      clean[k] = v;
-    }
+    const payload = buildSearchPayload();
 
     setIsSavingSearch(true);
     try {
       const res = await fetch('/api/c-post-searches', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ mediaAccountId, ...clean }),
+        body: JSON.stringify({ mediaAccountId, ...payload }),
       });
       if (res.ok) {
         await loadSavedSearches();
@@ -202,10 +214,11 @@ export default function ClassicPostSearchForm({
     setSampleResults([]);
 
     const uuid = uuidv4();
+    const payload = buildSearchPayload();
     socket.emit('action:submit', {
       mediaAccountId,
       type: 'c_post_search',
-      data: { uuid, workspaceId, userId, searchParams: searchValues },
+      data: { uuid, workspaceId, userId, searchParams: payload },
     });
   };
 
@@ -216,7 +229,20 @@ export default function ClassicPostSearchForm({
       const res = await fetch(`/api/c-post-searches/${id}`);
       if (res.ok) {
         const data = await res.json();
-        setSearchValues(data);
+        // Convert stored ID arrays back to ParamObj arrays for posted_by, mentioning, author
+        const formData = { ...data };
+        for (const objField of ['posted_by', 'mentioning', 'author']) {
+          if (formData[objField] && typeof formData[objField] === 'object') {
+            const obj = { ...formData[objField] };
+            for (const key of ['member', 'company']) {
+              if (Array.isArray(obj[key])) {
+                obj[key] = obj[key].map((id: string) => ({ id, label: id }));
+              }
+            }
+            formData[objField] = obj;
+          }
+        }
+        setSearchValues(formData);
         const newSelected = CPostSearchParamsList.filter((param) => {
           const v = (data as Record<string, unknown>)[param.field];
           if (Array.isArray(v)) return v.length > 0;

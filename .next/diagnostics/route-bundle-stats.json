@@ -1,7 +1,7 @@
 [
   {
     "route": "/workspace/[id]",
-    "firstLoadUncompressedJsBytes": 993310,
+    "firstLoadUncompressedJsBytes": 992866,
     "firstLoadChunkPaths": [
       ".next\\static\\chunks\\0-v1j1qcq~cr4.js",
       ".next\\static\\chunks\\0deyupzlzf_kv.js",
@@ -9,7 +9,7 @@
       ".next\\static\\chunks\\0mo39u503dqb6.js",
       ".next\\static\\chunks\\0rw_p2ruq2d5b.js",
       ".next\\static\\chunks\\0_1eg_yz074er.js",
-      ".next\\static\\chunks\\0u70auw952d84.js",
+      ".next\\static\\chunks\\0m-9ua2w--ew2.js",
       ".next\\static\\chunks\\16fce0~0kfr7_.js",
       ".next\\static\\chunks\\07d_50f6no27p.js",
       ".next\\static\\chunks\\0pqt~8bl3ukh4.js",

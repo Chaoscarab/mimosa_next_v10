@@ -249,16 +249,6 @@ function AuthorField({
   return (
     <div className="space-y-3 p-3 border border-gray-600 rounded-lg bg-gray-800/50">
       <label className="block text-xs font-medium text-gray-300">Author</label>
-      <div>
-        <label className="block text-xs text-gray-400 mb-1">Author keywords</label>
-        <input
-          type="text"
-          value={(author.keywords as string) ?? ''}
-          onChange={(e) => setAuthorField('keywords', e.target.value || undefined)}
-          placeholder="Filter by author keywords…"
-          className="w-full px-2 py-1.5 text-xs border border-gray-600 rounded bg-gray-700 text-gray-200 placeholder:text-gray-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
-        />
-      </div>
       <EntitySearchSelector
         searchType="people"
         label="Members"

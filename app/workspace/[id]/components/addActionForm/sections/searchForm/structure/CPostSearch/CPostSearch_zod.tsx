@@ -16,7 +16,6 @@ const MentioningObject = z.object({
 const AuthorObject = z.object({
     member: z.array(z.string()).optional(),
     company: z.array(z.string()).optional(),
-    keywords: z.string().optional(),
 })
 
 export const CPostSearchformSchema = z.object({
