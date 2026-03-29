@@ -56,7 +56,49 @@ export const readOrganizationsForUser = async (): Promise<{ result: Organization
   } catch (e) {
     console.error('Error reading organizations via OrganizationMember:', e);
 
-    // Fallback for legacy DB state during org-restructure rollout.
+    // Fallback 1: new-schema raw SQL (works even if Prisma relation query fails).
+    try {
+      const rows = await prisma.$queryRaw<Array<{
+        id: string;
+        name: string | null;
+        role: string | null;
+        billingStatus: string | null;
+        workspaceCount: bigint | number;
+        totalAccounts: bigint | number;
+        accountsNeedingAttention: bigint | number;
+      }>>`
+        SELECT
+          om."organizationId" AS "id",
+          COALESCE(o."name", 'My Organization') AS "name",
+          COALESCE(om."role", 'member') AS "role",
+          COALESCE(o."billingStatus", 'none') AS "billingStatus",
+          COUNT(DISTINCT w."id")::bigint AS "workspaceCount",
+          COUNT(ma."id")::bigint AS "totalAccounts",
+          COUNT(*) FILTER (WHERE ma."status" IS NOT NULL AND ma."status" <> 'connected')::bigint AS "accountsNeedingAttention"
+        FROM "OrganizationMember" om
+        JOIN "Organization" o ON o."id" = om."organizationId"
+        LEFT JOIN "Workspace" w ON w."organizationId" = o."id"
+        LEFT JOIN "MediaAccount" ma ON ma."workspaceId" = w."id"
+        WHERE om."userId" = ${session.user.id}
+        GROUP BY om."organizationId", o."name", om."role", o."billingStatus"
+      `;
+
+      const orgs: OrganizationSummary[] = rows.map((row) => ({
+        id: row.id,
+        name: row.name ?? 'My Organization',
+        role: row.role ?? 'member',
+        billingStatus: row.billingStatus ?? 'none',
+        workspaceCount: Number(row.workspaceCount),
+        totalAccounts: Number(row.totalAccounts),
+        accountsNeedingAttention: Number(row.accountsNeedingAttention),
+      }));
+
+      return { result: orgs, error: null };
+    } catch (newSchemaFallbackError) {
+      console.error('Error reading organizations via new-schema fallback:', newSchemaFallbackError);
+    }
+
+    // Fallback 2: legacy DB state during org-restructure rollout.
     // This supports environments where OrganizationMember/organizationId migration has not fully completed.
     try {
       const legacyRows = await prisma.$queryRaw<Array<{
