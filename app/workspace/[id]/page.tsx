@@ -511,20 +511,7 @@ export default function WorkspacePage() {
                   </div>
                 )}
 
-                {/* Owner */}
-                <div className="flex items-center space-x-3 p-3 bg-gray-50 dark:bg-gray-700 rounded-lg mb-2">
-                  <div className="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center text-white text-sm font-medium flex-shrink-0">
-                    {workspace.owner.first_name?.[0] ?? '?'}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-gray-900 dark:text-white truncate">
-                      {workspace.owner.first_name} {workspace.owner.last_name}
-                    </p>
-                    <p className="text-xs text-gray-500 dark:text-gray-400">Owner</p>
-                  </div>
-                </div>
-
-                {/* Other members */}
+                {/* Members */}
                 {(workspace.users ?? []).map((u) => (
                   <div key={u.id} className="flex items-center space-x-3 p-3 bg-gray-50 dark:bg-gray-700 rounded-lg mb-2">
                     <div className="w-8 h-8 bg-gray-400 rounded-full flex items-center justify-center text-white text-sm font-medium flex-shrink-0">

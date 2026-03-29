@@ -11,7 +11,8 @@ R.c("server/chunks/ssr/node_modules_next_dist_client_components_builtin_forbidde
 R.c("server/chunks/ssr/node_modules_next_dist_client_components_builtin_unauthorized_0cjv-23.js")
 R.c("server/chunks/ssr/node_modules_next_dist_client_components_builtin_global-error_0lgvd_..js")
 R.c("server/chunks/ssr/[root-of-the-server]__0yha669._.js")
+R.c("server/chunks/ssr/node_modules_next_dist_11dij6w._.js")
 R.c("server/chunks/ssr/[root-of-the-server]__0j~a2t_._.js")
-R.c("server/chunks/ssr/_0l9fe-f._.js")
+R.c("server/chunks/ssr/_0.f0rir._.js")
 R.m(37279)
 module.exports=R.m(37279).exports

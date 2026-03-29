@@ -47,6 +47,22 @@
       "namedRegex": "^/api/sn\\-people\\-searches/(?<nxtPid>[^/]+?)(?:/)?$"
     },
     {
+      "page": "/organization/[id]",
+      "regex": "^/organization/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPid": "nxtPid"
+      },
+      "namedRegex": "^/organization/(?<nxtPid>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/organization/[id]/settings",
+      "regex": "^/organization/([^/]+?)/settings(?:/)?$",
+      "routeKeys": {
+        "nxtPid": "nxtPid"
+      },
+      "namedRegex": "^/organization/(?<nxtPid>[^/]+?)/settings(?:/)?$"
+    },
+    {
       "page": "/workspace/[id]",
       "regex": "^/workspace/([^/]+?)(?:/)?$",
       "routeKeys": {
@@ -103,6 +119,12 @@
       "regex": "^/api/organization/checkout(?:/)?$",
       "routeKeys": {},
       "namedRegex": "^/api/organization/checkout(?:/)?$"
+    },
+    {
+      "page": "/api/organization/members",
+      "regex": "^/api/organization/members(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/organization/members(?:/)?$"
     },
     {
       "page": "/api/organization/status",
@@ -187,6 +209,12 @@
       "regex": "^/organization(?:/)?$",
       "routeKeys": {},
       "namedRegex": "^/organization(?:/)?$"
+    },
+    {
+      "page": "/organization/create",
+      "regex": "^/organization/create(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/organization/create(?:/)?$"
     },
     {
       "page": "/terms",

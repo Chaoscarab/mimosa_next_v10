@@ -1,6 +1,6 @@
 {
   "node": {
-    "4017e51a1b01cb516b8bf8be639a52cc52389c35bb": {
+    "40788f9ebf764c6fbc05d3e0a6b0f47ed02acbc298": {
       "workers": {
         "app/workspace/create/page": {
           "moduleId": 51587,
@@ -12,7 +12,7 @@
       "exportedName": "saltAndHash",
       "filename": "global_actions/auth/saltAndHash.ts"
     },
-    "6073f20225e65c7d34207653459aa06775530b81a8": {
+    "605811e5b3f9f598d334ab456a8fd0dabaa36dae0d": {
       "workers": {
         "app/workspace/create/page": {
           "moduleId": 51587,
@@ -24,7 +24,7 @@
       "exportedName": "verifyPassword",
       "filename": "global_actions/auth/saltAndHash.ts"
     },
-    "00157f8b65ff1add93ac03665d1e82c25dc49500c0": {
+    "00c81a7f5a6d204ad5ed6e6ab3fa0916008bf54f65": {
       "workers": {
         "app/workspace/create/page": {
           "moduleId": 51587,
@@ -36,7 +36,7 @@
       "exportedName": "logout",
       "filename": "global_actions/auth/auth.ts"
     },
-    "4066e3aebfcbe60f818abc0ac0c202f65252f60c11": {
+    "600c6f57f80116fdc2596b6d1f4ef38b626c8b526a": {
       "workers": {
         "app/workspace/create/page": {
           "moduleId": 51587,
@@ -48,7 +48,7 @@
       "exportedName": "createWorkspace",
       "filename": "global_actions/database/workspaceCRUD.ts"
     },
-    "608eb9fb4afbc3f2025f10d9a1eeb551575ead19f8": {
+    "6078a2301b9aa05819bc17c8cb153e78818d735c48": {
       "workers": {
         "app/workspace/create/page": {
           "moduleId": 51587,
