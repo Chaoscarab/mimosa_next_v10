@@ -92,6 +92,24 @@ type RouteHandlerConfig<Route extends AppRouteHandlerRoutes = AppRouteHandlerRou
   type __Unused = __Check
 }
 
+// Validate ../../app/organization/[id]/workspace/[workspaceId]/page.tsx
+{
+  type __IsExpected<Specific extends AppPageConfig<"/organization/[id]/workspace/[workspaceId]">> = Specific
+  const handler = {} as typeof import("../../app/organization/[id]/workspace/[workspaceId]/page.js")
+  type __Check = __IsExpected<typeof handler>
+  // @ts-ignore
+  type __Unused = __Check
+}
+
+// Validate ../../app/organization/[id]/workspace/create/page.tsx
+{
+  type __IsExpected<Specific extends AppPageConfig<"/organization/[id]/workspace/create">> = Specific
+  const handler = {} as typeof import("../../app/organization/[id]/workspace/create/page.js")
+  type __Check = __IsExpected<typeof handler>
+  // @ts-ignore
+  type __Unused = __Check
+}
+
 // Validate ../../app/organization/create/page.tsx
 {
   type __IsExpected<Specific extends AppPageConfig<"/organization/create">> = Specific
@@ -123,24 +141,6 @@ type RouteHandlerConfig<Route extends AppRouteHandlerRoutes = AppRouteHandlerRou
 {
   type __IsExpected<Specific extends AppPageConfig<"/terms">> = Specific
   const handler = {} as typeof import("../../app/terms/page.js")
-  type __Check = __IsExpected<typeof handler>
-  // @ts-ignore
-  type __Unused = __Check
-}
-
-// Validate ../../app/workspace/[id]/page.tsx
-{
-  type __IsExpected<Specific extends AppPageConfig<"/workspace/[id]">> = Specific
-  const handler = {} as typeof import("../../app/workspace/[id]/page.js")
-  type __Check = __IsExpected<typeof handler>
-  // @ts-ignore
-  type __Unused = __Check
-}
-
-// Validate ../../app/workspace/create/page.tsx
-{
-  type __IsExpected<Specific extends AppPageConfig<"/workspace/create">> = Specific
-  const handler = {} as typeof import("../../app/workspace/create/page.js")
   type __Check = __IsExpected<typeof handler>
   // @ts-ignore
   type __Unused = __Check
@@ -330,19 +330,19 @@ type RouteHandlerConfig<Route extends AppRouteHandlerRoutes = AppRouteHandlerRou
   type __Unused = __Check
 }
 
-// Validate ../../app/organization/layout.tsx
+// Validate ../../app/organization/[id]/workspace/layout.tsx
 {
-  type __IsExpected<Specific extends LayoutConfig<"/organization">> = Specific
-  const handler = {} as typeof import("../../app/organization/layout.js")
+  type __IsExpected<Specific extends LayoutConfig<"/organization/[id]/workspace">> = Specific
+  const handler = {} as typeof import("../../app/organization/[id]/workspace/layout.js")
   type __Check = __IsExpected<typeof handler>
   // @ts-ignore
   type __Unused = __Check
 }
 
-// Validate ../../app/workspace/layout.tsx
+// Validate ../../app/organization/layout.tsx
 {
-  type __IsExpected<Specific extends LayoutConfig<"/workspace">> = Specific
-  const handler = {} as typeof import("../../app/workspace/layout.js")
+  type __IsExpected<Specific extends LayoutConfig<"/organization">> = Specific
+  const handler = {} as typeof import("../../app/organization/layout.js")
   type __Check = __IsExpected<typeof handler>
   // @ts-ignore
   type __Unused = __Check

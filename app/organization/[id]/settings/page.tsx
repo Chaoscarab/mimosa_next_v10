@@ -53,8 +53,6 @@ export default function OrganizationSettingsPage() {
   const [linkSubId, setLinkSubId] = useState('');
   const [linkCustId, setLinkCustId] = useState('');
   const [linking, setLinking] = useState(false);
-  const [savingName, setSavingName] = useState(false);
-  const [showDeleteModal, setShowDeleteModal] = useState(false);
 
   const checkoutResult = searchParams.get('checkout');
   const isOwnerOrAdmin = role === 'owner' || role === 'admin';

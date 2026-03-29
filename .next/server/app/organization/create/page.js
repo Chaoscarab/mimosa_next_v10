@@ -2,7 +2,7 @@ var R=require("../../../chunks/ssr/[turbopack]_runtime.js")("server/app/organiza
 R.c("server/chunks/ssr/[root-of-the-server]__09gba~j._.js")
 R.c("server/chunks/ssr/node_modules_next_dist_esm_build_templates_app-page_13xs_cj.js")
 R.c("server/chunks/ssr/node_modules_next_dist_0en5di~._.js")
-R.c("server/chunks/ssr/[root-of-the-server]__0895tzu._.js")
+R.c("server/chunks/ssr/[root-of-the-server]__08owoo9._.js")
 R.c("server/chunks/ssr/node_modules_next_dist_030lmev._.js")
 R.c("server/chunks/ssr/node_modules_next_dist_0r7q78f._.js")
 R.c("server/chunks/ssr/[root-of-the-server]__00orwtx._.js")
@@ -17,5 +17,5 @@ R.c("server/chunks/ssr/_11_e_y~._.js")
 R.c("server/chunks/ssr/node_modules_next_dist_0o1ac24._.js")
 R.c("server/chunks/ssr/[root-of-the-server]__0ctgd5y._.js")
 R.c("server/chunks/ssr/[root-of-the-server]__0j~a2t_._.js")
-R.m(38021)
-module.exports=R.m(38021).exports
+R.m(78281)
+module.exports=R.m(78281).exports
