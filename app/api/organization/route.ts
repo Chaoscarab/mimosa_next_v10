@@ -134,3 +134,78 @@ export async function POST(req: Request) {
 
   return NextResponse.json({ organization, role: 'owner' }, { status: 201 });
 }
+
+// PUT /api/organization — rename an organization
+export async function PUT(req: Request) {
+  const session = await auth();
+  if (!session?.user?.id) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+
+  const body = await req.json();
+  const { name, organizationId } = body;
+
+  if (!organizationId || typeof organizationId !== 'string') {
+    return NextResponse.json({ error: 'Organization ID is required' }, { status: 400 });
+  }
+
+  if (!name || typeof name !== 'string' || name.trim().length === 0) {
+    return NextResponse.json({ error: 'Organization name is required' }, { status: 400 });
+  }
+
+  if (name.trim().length > 100) {
+    return NextResponse.json({ error: 'Organization name must be 100 characters or less' }, { status: 400 });
+  }
+
+  // Verify user is owner
+  const membership = await prisma.organizationMember.findUnique({
+    where: {
+      organizationId_userId: { organizationId, userId: session.user.id },
+    },
+  });
+
+  if (!membership || membership.role !== 'owner') {
+    return NextResponse.json({ error: 'Only the owner can rename the organization' }, { status: 403 });
+  }
+
+  const organization = await prisma.organization.update({
+    where: { id: organizationId },
+    data: { name: name.trim() },
+  });
+
+  return NextResponse.json({ organization });
+}
+
+// DELETE /api/organization — delete an organization and all related data
+export async function DELETE(req: Request) {
+  const session = await auth();
+  if (!session?.user?.id) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+
+  const body = await req.json();
+  const { organizationId } = body;
+
+  if (!organizationId || typeof organizationId !== 'string') {
+    return NextResponse.json({ error: 'Organization ID is required' }, { status: 400 });
+  }
+
+  // Verify user is owner
+  const membership = await prisma.organizationMember.findUnique({
+    where: {
+      organizationId_userId: { organizationId, userId: session.user.id },
+    },
+  });
+
+  if (!membership || membership.role !== 'owner') {
+    return NextResponse.json({ error: 'Only the owner can delete the organization' }, { status: 403 });
+  }
+
+  // Cascade delete is configured in schema (onDelete: Cascade on Workspace -> Organization)
+  // This will delete the org, all memberships, all workspaces, and all workspace children
+  await prisma.organization.delete({
+    where: { id: organizationId },
+  });
+
+  return NextResponse.json({ success: true });
+}

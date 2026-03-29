@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useState, useCallback } from 'react';
-import { useParams, useSearchParams } from 'next/navigation';
+import { useParams, useSearchParams, useRouter } from 'next/navigation';
+import DeleteOrganizationModal from './DeleteOrganizationModal';
 
 interface Organization {
   id: string;
@@ -29,6 +30,7 @@ export default function OrganizationSettingsPage() {
   const params = useParams();
   const organizationId = params.id as string;
   const searchParams = useSearchParams();
+  const router = useRouter();
   const [org, setOrg] = useState<Organization | null>(null);
   const [role, setRole] = useState<string>('member');
   const [members, setMembers] = useState<OrgMember[]>([]);
@@ -42,6 +44,10 @@ export default function OrganizationSettingsPage() {
   const [inviteEmail, setInviteEmail] = useState('');
   const [inviteRole, setInviteRole] = useState('member');
   const [inviting, setInviting] = useState(false);
+
+  const [editName, setEditName] = useState<string | null>(null);
+  const [savingName, setSavingName] = useState(false);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
 
   const checkoutResult = searchParams.get('checkout');
   const isOwnerOrAdmin = role === 'owner' || role === 'admin';
@@ -232,6 +238,52 @@ export default function OrganizationSettingsPage() {
     }
   };
 
+  const handleRenameSave = async () => {
+    if (editName === null || !org || editName.trim() === org.name) {
+      setEditName(null);
+      return;
+    }
+    setSavingName(true);
+    setNotification(null);
+    try {
+      const res = await fetch('/api/organization', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: editName.trim(), organizationId }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setOrg(data.organization);
+        setEditName(null);
+        setNotification({ type: 'success', message: 'Organization name updated.' });
+      } else {
+        setNotification({ type: 'error', message: data.error || 'Failed to update name.' });
+      }
+    } catch {
+      setNotification({ type: 'error', message: 'Something went wrong.' });
+    } finally {
+      setSavingName(false);
+    }
+  };
+
+  const handleDeleteOrganization = async () => {
+    try {
+      const res = await fetch('/api/organization', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ organizationId }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        router.push('/');
+      } else {
+        setNotification({ type: 'error', message: data.error || 'Failed to delete organization.' });
+      }
+    } catch {
+      setNotification({ type: 'error', message: 'Something went wrong.' });
+    }
+  };
+
   if (loading) {
     return (
       <main className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -270,6 +322,50 @@ export default function OrganizationSettingsPage() {
             : 'bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-400 border border-red-200 dark:border-red-800'
         }`}>
           {notification.message}
+        </div>
+      )}
+
+      {/* Organization Name Card */}
+      {role === 'owner' && (
+        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6 mb-6">
+          <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">Organization Name</h2>
+          {editName !== null ? (
+            <div className="flex items-center gap-3">
+              <input
+                type="text"
+                value={editName}
+                onChange={(e) => setEditName(e.target.value)}
+                maxLength={100}
+                className="flex-1 px-3 py-1.5 border border-gray-300 dark:border-gray-600 rounded-md text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                autoFocus
+                disabled={savingName}
+              />
+              <button
+                onClick={handleRenameSave}
+                disabled={savingName || !editName.trim() || editName.trim() === org.name}
+                className="px-4 py-1.5 text-sm font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              >
+                {savingName ? 'Saving...' : 'Save'}
+              </button>
+              <button
+                onClick={() => setEditName(null)}
+                disabled={savingName}
+                className="px-4 py-1.5 text-sm font-medium text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-700 rounded-md hover:bg-gray-200 dark:hover:bg-gray-600 disabled:opacity-50 transition-colors"
+              >
+                Cancel
+              </button>
+            </div>
+          ) : (
+            <div className="flex items-center justify-between">
+              <p className="text-gray-900 dark:text-white font-medium">{org.name}</p>
+              <button
+                onClick={() => setEditName(org.name)}
+                className="text-sm text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 font-medium transition-colors"
+              >
+                Rename
+              </button>
+            </div>
+          )}
         </div>
       )}
 
@@ -508,6 +604,31 @@ export default function OrganizationSettingsPage() {
             </div>
           )}
         </div>
+      )}
+
+      {/* Danger Zone — only for owner */}
+      {role === 'owner' && (
+        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-red-200 dark:border-red-800 p-6 mt-6">
+          <h2 className="text-lg font-semibold text-red-600 dark:text-red-400 mb-2">Danger Zone</h2>
+          <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
+            Deleting the organization is permanent and cannot be undone. All workspaces, accounts, and data will be removed.
+          </p>
+          <button
+            onClick={() => setShowDeleteModal(true)}
+            className="px-4 py-2 text-sm font-medium text-red-600 dark:text-red-400 border border-red-300 dark:border-red-700 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
+          >
+            Delete Organization
+          </button>
+        </div>
+      )}
+
+      {org && (
+        <DeleteOrganizationModal
+          isOpen={showDeleteModal}
+          onClose={() => setShowDeleteModal(false)}
+          onConfirm={handleDeleteOrganization}
+          organizationName={org.name}
+        />
       )}
     </main>
   );
