@@ -153,11 +153,18 @@ export async function POST(req: NextRequest) {
       });
 
       if (organization) {
+        const subscription = await getStripe().subscriptions.retrieve(subscriptionId);
+        const seatItem = subscription.items.data.find(
+          (item) => item.price.id === SEAT_PRICE_ID
+        );
+
         await prisma.organization.update({
           where: { id: organization.id },
           data: {
             stripeSubscriptionId: subscriptionId,
             billingStatus: 'active',
+            seatCount: seatItem?.quantity ?? organization.seatCount,
+            seatsPendingNextCycle: null,
           },
         });
       }

@@ -36,6 +36,7 @@ export default function OrganizationSettingsPage() {
   const [members, setMembers] = useState<OrgMember[]>([]);
   const [loading, setLoading] = useState(true);
   const [editSeats, setEditSeats] = useState<number | null>(null);
+  const [checkoutSeats, setCheckoutSeats] = useState(1);
   const [saving, setSaving] = useState(false);
   const [checkoutLoading, setCheckoutLoading] = useState(false);
   const [cancelLoading, setCancelLoading] = useState(false);
@@ -46,6 +47,12 @@ export default function OrganizationSettingsPage() {
   const [inviting, setInviting] = useState(false);
 
   const [editName, setEditName] = useState<string | null>(null);
+  const [savingName, setSavingName] = useState(false);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+
+  const [linkSubId, setLinkSubId] = useState('');
+  const [linkCustId, setLinkCustId] = useState('');
+  const [linking, setLinking] = useState(false);
   const [savingName, setSavingName] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
 
@@ -99,7 +106,7 @@ export default function OrganizationSettingsPage() {
       const res = await fetch('/api/organization/checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ organizationId }),
+        body: JSON.stringify({ organizationId, seats: checkoutSeats }),
       });
       const data = await res.json();
       if (res.ok && data.url) {
@@ -119,34 +126,18 @@ export default function OrganizationSettingsPage() {
     setSaving(true);
     setNotification(null);
     try {
-      if (org.stripeSubscriptionId) {
-        const res = await fetch('/api/organization/subscription', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ seats: editSeats, organizationId }),
-        });
-        const data = await res.json();
-        if (res.ok) {
-          setOrg(data.organization);
-          setEditSeats(null);
-          setNotification({ type: 'success', message: 'Seat count updated.' });
-        } else {
-          setNotification({ type: 'error', message: data.error || 'Failed to update seats.' });
-        }
+      const res = await fetch('/api/organization/subscription', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ seats: editSeats, organizationId }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setOrg(data.organization);
+        setEditSeats(null);
+        setNotification({ type: 'success', message: 'Seat count updated on subscription.' });
       } else {
-        const res = await fetch('/api/organization', {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ seatsPendingNextCycle: editSeats, organizationId }),
-        });
-        const data = await res.json();
-        if (res.ok) {
-          setOrg(data.organization);
-          setEditSeats(null);
-          setNotification({ type: 'success', message: 'Seat count updated.' });
-        } else {
-          setNotification({ type: 'error', message: data.error || 'Failed to update seats.' });
-        }
+        setNotification({ type: 'error', message: data.error || 'Failed to update seats.' });
       }
     } catch {
       setNotification({ type: 'error', message: 'Something went wrong.' });
@@ -281,6 +272,36 @@ export default function OrganizationSettingsPage() {
       }
     } catch {
       setNotification({ type: 'error', message: 'Something went wrong.' });
+    }
+  };
+
+  const handleLinkSubscription = async () => {
+    if (!linkSubId.trim()) return;
+    setLinking(true);
+    setNotification(null);
+    try {
+      const res = await fetch('/api/organization/link-subscription', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          organizationId,
+          stripeSubscriptionId: linkSubId.trim(),
+          ...(linkCustId.trim() ? { stripeCustomerId: linkCustId.trim() } : {}),
+        }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setOrg(data.organization);
+        setLinkSubId('');
+        setLinkCustId('');
+        setNotification({ type: 'success', message: 'Subscription linked successfully.' });
+      } else {
+        setNotification({ type: 'error', message: data.error || 'Failed to link subscription.' });
+      }
+    } catch {
+      setNotification({ type: 'error', message: 'Something went wrong.' });
+    } finally {
+      setLinking(false);
     }
   };
 
@@ -490,8 +511,8 @@ export default function OrganizationSettingsPage() {
         )}
       </div>
 
-      {/* Seats Card — only for owner */}
-      {role === 'owner' && (
+      {/* Seats Card — only for owner with active subscription */}
+      {role === 'owner' && hasSubscription && (
         <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6 mb-6">
           <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">Seats</h2>
           <div className="flex items-center gap-4 mb-4">
@@ -539,7 +560,7 @@ export default function OrganizationSettingsPage() {
               onClick={() => setEditSeats(org.seatCount)}
               className="text-sm text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 font-medium transition-colors"
             >
-              Edit seat count
+              Change seat count
             </button>
           )}
         </div>
@@ -552,15 +573,66 @@ export default function OrganizationSettingsPage() {
           {!hasSubscription && (
             <div>
               <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
-                Subscribe to activate your organization with {org.seatCount} {org.seatCount === 1 ? 'seat' : 'seats'}.
+                Subscribe to activate your organization.
               </p>
-              <button
-                onClick={handleCheckout}
-                disabled={checkoutLoading}
-                className="px-6 py-2.5 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-              >
-                {checkoutLoading ? 'Redirecting to Stripe...' : 'Subscribe with Stripe'}
-              </button>
+              <div className="flex items-end gap-3 mb-4">
+                <div>
+                  <label htmlFor="checkoutSeats" className="block text-xs text-gray-600 dark:text-gray-400 mb-1">Number of seats</label>
+                  <input
+                    id="checkoutSeats"
+                    type="number"
+                    min={1}
+                    max={500}
+                    value={checkoutSeats}
+                    onChange={(e) => setCheckoutSeats(Math.max(1, parseInt(e.target.value) || 1))}
+                    className="w-24 px-3 py-1.5 border border-gray-300 dark:border-gray-600 rounded-md text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  />
+                </div>
+                <button
+                  onClick={handleCheckout}
+                  disabled={checkoutLoading}
+                  className="px-6 py-2.5 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                >
+                  {checkoutLoading ? 'Redirecting to Stripe...' : 'Subscribe with Stripe'}
+                </button>
+              </div>
+
+              <div className="border-t border-gray-200 dark:border-gray-700 pt-4 mt-4">
+                <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">
+                  Already have a Stripe subscription? Link it to this organization.
+                </p>
+                <div className="space-y-2 mb-3">
+                  <div>
+                    <label htmlFor="linkSubId" className="block text-xs text-gray-600 dark:text-gray-400 mb-1">Subscription ID (sub_...)</label>
+                    <input
+                      id="linkSubId"
+                      type="text"
+                      value={linkSubId}
+                      onChange={(e) => setLinkSubId(e.target.value)}
+                      placeholder="sub_xxxxxxxxxxxxx"
+                      className="w-full px-3 py-1.5 border border-gray-300 dark:border-gray-600 rounded-md text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="linkCustId" className="block text-xs text-gray-600 dark:text-gray-400 mb-1">Customer ID (cus_...) — optional</label>
+                    <input
+                      id="linkCustId"
+                      type="text"
+                      value={linkCustId}
+                      onChange={(e) => setLinkCustId(e.target.value)}
+                      placeholder="cus_xxxxxxxxxxxxx"
+                      className="w-full px-3 py-1.5 border border-gray-300 dark:border-gray-600 rounded-md text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    />
+                  </div>
+                </div>
+                <button
+                  onClick={handleLinkSubscription}
+                  disabled={linking || !linkSubId.trim()}
+                  className="px-4 py-1.5 text-sm font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                >
+                  {linking ? 'Linking...' : 'Link Subscription'}
+                </button>
+              </div>
             </div>
           )}
           {hasSubscription && isActive && (

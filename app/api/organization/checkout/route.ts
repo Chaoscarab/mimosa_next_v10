@@ -11,7 +11,9 @@ export async function POST(req: Request) {
   }
 
   const body = await req.json().catch(() => ({}));
-  const { organizationId } = body as { organizationId?: string };
+  const { organizationId, seats } = body as { organizationId?: string; seats?: number };
+
+  const seatCount = typeof seats === 'number' && seats >= 1 && seats <= 500 ? seats : 1;
 
   // Find org where user is owner
   const membership = await prisma.organizationMember.findFirst({
@@ -56,11 +58,11 @@ export async function POST(req: Request) {
     line_items: [
       {
         price: SEAT_PRICE_ID,
-        quantity: organization.seatCount,
+        quantity: seatCount,
       },
     ],
-    success_url: `${baseUrl}/organization?checkout=success`,
-    cancel_url: `${baseUrl}/organization?checkout=canceled`,
+    success_url: `${baseUrl}/organization/${organization.id}/settings?checkout=success`,
+    cancel_url: `${baseUrl}/organization/${organization.id}/settings?checkout=canceled`,
     subscription_data: {
       metadata: { organizationId: organization.id },
     },
