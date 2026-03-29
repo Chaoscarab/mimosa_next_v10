@@ -56,7 +56,7 @@ export async function POST(request: NextRequest) {
       where: {
         id: workspaceId,
         OR: [
-          { ownerId: session.user.id },
+          { organization: { members: { some: { userId: session.user.id } } } },
           { users: { some: { id: session.user.id } } }
         ]
       },

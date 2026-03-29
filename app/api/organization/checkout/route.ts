@@ -4,19 +4,30 @@ import { prisma } from '@/prisma';
 import { getStripe, SEAT_PRICE_ID } from '@/lib/stripe';
 
 // POST /api/organization/checkout — create a Stripe Checkout session
-export async function POST() {
+export async function POST(req: Request) {
   const session = await auth();
   if (!session?.user?.id) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
-  const organization = await prisma.organization.findUnique({
-    where: { userId: session.user.id },
+  const body = await req.json().catch(() => ({}));
+  const { organizationId } = body as { organizationId?: string };
+
+  // Find org where user is owner
+  const membership = await prisma.organizationMember.findFirst({
+    where: {
+      userId: session.user.id,
+      role: 'owner',
+      ...(organizationId ? { organizationId } : {}),
+    },
+    include: { organization: true },
   });
 
-  if (!organization) {
-    return NextResponse.json({ error: 'Organization not found' }, { status: 404 });
+  if (!membership) {
+    return NextResponse.json({ error: 'Organization not found or insufficient permissions' }, { status: 404 });
   }
+
+  const organization = membership.organization;
 
   // If already has an active subscription, don't create a new checkout
   if (organization.stripeSubscriptionId && organization.billingStatus === 'active') {

@@ -10,22 +10,21 @@ datasource db {
 }
 
 model User {
-  id              String          @id @default(cuid())
-  name            String?
-  first_name      String
-  last_name       String
-  email           String          @unique
-  emailVerified   DateTime?
-  hashed_password String?
-  image           String?
-  friendCode      String          @default("0")
-  accounts        Account[]
-  workspacesOwned Workspace[]     @relation("WorkspaceOwner")
-  workspaces      Workspace[]     @relation("WorkspaceUsers")
-  sessions        Session[]
-  is_admin        Boolean         @default(false)
-  Authenticator   Authenticator[]
-  organization    Organization?
+  id                      String                @id @default(cuid())
+  name                    String?
+  first_name              String
+  last_name               String
+  email                   String                @unique
+  emailVerified           DateTime?
+  hashed_password         String?
+  image                   String?
+  friendCode              String                @default("0")
+  accounts                Account[]
+  workspaces              Workspace[]           @relation("WorkspaceUsers")
+  sessions                Session[]
+  is_admin                Boolean               @default(false)
+  Authenticator           Authenticator[]
+  organizationMemberships OrganizationMember[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -36,21 +35,37 @@ model User {
 }
 
 model Organization {
-  id                     String    @id @default(cuid())
-  userId                 String    @unique
-  user                   User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  stripeCustomerId       String?   @unique
-  stripeSubscriptionId   String?   @unique
-  seatCount              Int       @default(1)
-  seatsPendingNextCycle  Int?      // if user wants to change seats for next billing cycle
-  billingStatus          String    @default("none") // "none" | "active" | "past_due" | "canceled" | "grace_period"
-  gracePeriodEnd         DateTime? // set when billing becomes past_due (~30 days later)
-  currentPeriodEnd       DateTime? // tracks when the current billing period ends
-  createdAt              DateTime  @default(now())
-  updatedAt              DateTime  @updatedAt
+  id                     String               @id @default(cuid())
+  name                   String               @default("My Organization")
+  members                OrganizationMember[]
+  workspaces             Workspace[]
+  stripeCustomerId       String?              @unique
+  stripeSubscriptionId   String?              @unique
+  seatCount              Int                  @default(1)
+  seatsPendingNextCycle  Int?
+  billingStatus          String               @default("none") // "none" | "active" | "past_due" | "canceled" | "grace_period"
+  gracePeriodEnd         DateTime?
+  currentPeriodEnd       DateTime?
+  createdAt              DateTime             @default(now())
+  updatedAt              DateTime             @updatedAt
 
   @@index([stripeCustomerId])
   @@index([billingStatus])
+}
+
+model OrganizationMember {
+  id             String       @id @default(cuid())
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  organizationId String
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId         String
+  role           String       @default("member") // "owner" | "admin" | "member"
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@unique([organizationId, userId])
+  @@index([userId])
+  @@index([organizationId])
 }
 
 model Account {
@@ -116,13 +131,15 @@ model Authenticator {
 //end of authjs tables
 
 model Workspace {
-  id            String         @id @default(cuid())
-  ownerId       String
-  owner         User           @relation("WorkspaceOwner", fields: [ownerId], references: [id], onDelete: Cascade)
-  name          String
-  files         AccountFile[]
-  users         User[]         @relation("WorkspaceUsers")
-  mediaAccounts MediaAccount[]
+  id             String         @id @default(cuid())
+  organizationId String
+  organization   Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name           String
+  files          AccountFile[]
+  users          User[]         @relation("WorkspaceUsers")
+  mediaAccounts  MediaAccount[]
+
+  @@index([organizationId])
 }
 
 model ServiceURL {

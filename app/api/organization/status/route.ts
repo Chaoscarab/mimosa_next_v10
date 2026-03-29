@@ -10,19 +10,28 @@ export async function GET() {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
-  const organization = await prisma.organization.findUnique({
+  // Find org via membership
+  const membership = await prisma.organizationMember.findFirst({
     where: { userId: session.user.id },
     select: {
-      billingStatus: true,
-      gracePeriodEnd: true,
-      seatCount: true,
-      currentPeriodEnd: true,
+      role: true,
+      organization: {
+        select: {
+          id: true,
+          billingStatus: true,
+          gracePeriodEnd: true,
+          seatCount: true,
+          currentPeriodEnd: true,
+        },
+      },
     },
   });
 
-  if (!organization) {
+  if (!membership) {
     return NextResponse.json({ hasAccess: false, billingStatus: 'none' });
   }
+
+  const organization = membership.organization;
 
   // Check if grace period has expired
   if (
@@ -32,7 +41,7 @@ export async function GET() {
   ) {
     // Grace period expired — revoke access
     await prisma.organization.update({
-      where: { userId: session.user.id },
+      where: { id: organization.id },
       data: { billingStatus: 'canceled', gracePeriodEnd: null },
     });
     return NextResponse.json({ hasAccess: false, billingStatus: 'canceled' });
@@ -49,5 +58,6 @@ export async function GET() {
     seatCount: organization.seatCount,
     gracePeriodEnd: organization.gracePeriodEnd,
     currentPeriodEnd: organization.currentPeriodEnd,
+    role: membership.role,
   });
 }

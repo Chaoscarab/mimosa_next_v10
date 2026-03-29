@@ -22,7 +22,7 @@ export default async function OrganizationLayout({ children }: OrganizationLayou
   return (
     <>
       <Header user={user} variant="dashboard" currentPage="organization" />
-      <Breadcrumb items={[{ label: 'Dashboard', href: '/' }, { label: 'Organization' }]} />
+      <Breadcrumb />
       <BillingWarningBanner />
       {children}
     </>

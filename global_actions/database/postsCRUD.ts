@@ -61,7 +61,7 @@ export const createScheduledPost = async (data: CreatePostInterface) => {
         id: data.mediaAccountId,
         workspace: {
           OR: [
-            { ownerId: session.user.id },
+            { organization: { members: { some: { userId: session.user.id } } } },
             { users: { some: { id: session.user.id } } }
           ]
         }
@@ -115,7 +115,7 @@ export const getWorkspaceScheduledPosts = async (workspaceId: string) => {
       where: {
         id: workspaceId,
         OR: [
-          { ownerId: session.user.id },
+          { organization: { members: { some: { userId: session.user.id } } } },
           { users: { some: { id: session.user.id } } }
         ]
       }
@@ -190,7 +190,7 @@ export const getMediaAccountPosts = async (mediaAccountId: string) => {
         id: mediaAccountId,
         workspace: {
           OR: [
-            { ownerId: session.user.id },
+            { organization: { members: { some: { userId: session.user.id } } } },
             { users: { some: { id: session.user.id } } }
           ]
         }
@@ -264,7 +264,7 @@ export const updateScheduledPost = async (postId: string, data: Partial<CreatePo
         mediaAccount: {
           workspace: {
             OR: [
-              { ownerId: session.user.id },
+              { organization: { members: { some: { userId: session.user.id } } } },
               { users: { some: { id: session.user.id } } }
             ]
           }
@@ -324,7 +324,7 @@ export const deleteScheduledPost = async (postId: string) => {
         mediaAccount: {
           workspace: {
             OR: [
-              { ownerId: session.user.id },
+              { organization: { members: { some: { userId: session.user.id } } } },
               { users: { some: { id: session.user.id } } }
             ]
           }

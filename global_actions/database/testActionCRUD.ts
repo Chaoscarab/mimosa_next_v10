@@ -38,7 +38,7 @@ export const createTestAction = async (data: CreateTestActionInterface) => {
         id: data.mediaAccountId,
         workspace: {
           OR: [
-            { ownerId: session.user.id },
+            { organization: { members: { some: { userId: session.user.id } } } },
             { users: { some: { id: session.user.id } } }
           ]
         }
@@ -106,7 +106,7 @@ export const getTestActionsByMediaAccount = async (mediaAccountId: string) => {
         id: mediaAccountId,
         workspace: {
           OR: [
-            { ownerId: session.user.id },
+            { organization: { members: { some: { userId: session.user.id } } } },
             { users: { some: { id: session.user.id } } }
           ]
         }
@@ -168,7 +168,7 @@ export const getTestActionsByWorkspace = async (workspaceId: string) => {
       where: {
         id: workspaceId,
         OR: [
-          { ownerId: session.user.id },
+          { organization: { members: { some: { userId: session.user.id } } } },
           { users: { some: { id: session.user.id } } }
         ]
       }
@@ -232,7 +232,7 @@ export const getTestActionById = async (id: number) => {
         mediaAccount: {
           workspace: {
             OR: [
-              { ownerId: session.user.id },
+              { organization: { members: { some: { userId: session.user.id } } } },
               { users: { some: { id: session.user.id } } }
             ]
           }
@@ -288,7 +288,7 @@ export const deleteTestAction = async (id: number) => {
         mediaAccount: {
           workspace: {
             OR: [
-              { ownerId: session.user.id },
+              { organization: { members: { some: { userId: session.user.id } } } },
               { users: { some: { id: session.user.id } } }
             ]
           }
@@ -349,7 +349,7 @@ export const deleteTestActionsByMediaAccount = async (mediaAccountId: string) =>
         id: mediaAccountId,
         workspace: {
           OR: [
-            { ownerId: session.user.id },
+            { organization: { members: { some: { userId: session.user.id } } } },
             { users: { some: { id: session.user.id } } }
           ]
         }

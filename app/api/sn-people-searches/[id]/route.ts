@@ -20,7 +20,7 @@ export async function GET(
       mediaAccount: {
         workspace: {
           OR: [
-            { ownerId: session.user.id },
+            { organization: { members: { some: { userId: session.user.id } } } },
             { users: { some: { id: session.user.id } } },
           ],
         },

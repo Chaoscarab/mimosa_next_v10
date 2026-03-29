@@ -19,7 +19,7 @@ export async function GET(req: NextRequest) {
       id: mediaAccountId,
       workspace: {
         OR: [
-          { ownerId: session.user.id },
+          { organization: { members: { some: { userId: session.user.id } } } },
           { users: { some: { id: session.user.id } } },
         ],
       },
@@ -65,7 +65,7 @@ export async function POST(req: NextRequest) {
       id: mediaAccountId,
       workspace: {
         OR: [
-          { ownerId: session.user.id },
+          { organization: { members: { some: { userId: session.user.id } } } },
           { users: { some: { id: session.user.id } } },
         ],
       },

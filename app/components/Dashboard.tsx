@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
-import { readWorkspaceForUser } from "@/global_actions/database/workspaceCRUD";
-import EnhancedWorkspaceCard from "./EnhancedWorkspaceCard";
+import { readOrganizationsForUser } from "@/global_actions/database/workspaceCRUD";
+import OrganizationCard from "./OrganizationCard";
 import Header from "@/components/header/Header";
 import Breadcrumb from "@/components/header/components/Breadcrumb";
 import BillingWarningBanner from "@/components/header/components/BillingWarningBanner";
@@ -17,33 +17,28 @@ interface DashboardProps {
 }
 
 export default async function Dashboard({ user }: DashboardProps) {
-  // Fetch user's workspaces with error handling
-  let workspaces = null;
+  let organizations = null;
   let error = null;
-  
+
   try {
-    const result = await readWorkspaceForUser();
-    workspaces = result.result;
+    const result = await readOrganizationsForUser();
+    organizations = result.result;
     error = result.error;
   } catch (e) {
-    console.error('Error fetching workspaces:', e);
+    console.error('Error fetching organizations:', e);
     error = 'Database connection error. Please check your database configuration.';
   }
 
+  const totalWorkspaces = organizations?.reduce((t, o) => t + o.workspaceCount, 0) ?? 0;
+  const totalAttention = organizations?.reduce((t, o) => t + o.accountsNeedingAttention, 0) ?? 0;
+
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <Header 
-        user={user} 
-        variant="dashboard" 
-        currentPage="dashboard" 
-        workspaces={workspaces || []}
-      />
+      <Header user={user} variant="dashboard" currentPage="dashboard" />
 
-      {/* Breadcrumb Navigation */}
       <Breadcrumb items={[{ label: 'Dashboard' }]} />
       <BillingWarningBanner />
 
-      {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 lg:py-8">
         {/* Welcome Section */}
         <div className="mb-6 sm:mb-8">
@@ -53,15 +48,15 @@ export default async function Dashboard({ user }: DashboardProps) {
                 Welcome back, {user.first_name || user.email}!
               </h1>
               <p className="text-sm sm:text-base text-gray-600 dark:text-gray-400">
-                Manage your workspaces, accounts, and scheduled content from your dashboard.
+                Manage your organizations, workspaces, and connected accounts.
               </p>
             </div>
           </div>
         </div>
 
         {/* Quick Stats */}
-        {workspaces && workspaces.length > 0 && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+        {organizations && organizations.length > 0 && (
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-8">
             <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
               <div className="flex items-center">
                 <div className="shrink-0">
@@ -72,8 +67,8 @@ export default async function Dashboard({ user }: DashboardProps) {
                   </div>
                 </div>
                 <div className="ml-4">
-                  <p className="text-2xl font-semibold text-gray-900 dark:text-white">{workspaces.length}</p>
-                  <p className="text-sm text-gray-600 dark:text-gray-400">Workspaces</p>
+                  <p className="text-2xl font-semibold text-gray-900 dark:text-white">{organizations.length}</p>
+                  <p className="text-sm text-gray-600 dark:text-gray-400">{organizations.length === 1 ? 'Organization' : 'Organizations'}</p>
                 </div>
               </div>
             </div>
@@ -83,43 +78,56 @@ export default async function Dashboard({ user }: DashboardProps) {
                 <div className="shrink-0">
                   <div className="w-8 h-8 bg-green-100 dark:bg-green-900/20 rounded-lg flex items-center justify-center">
                     <svg className="w-5 h-5 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2z" />
                     </svg>
                   </div>
                 </div>
                 <div className="ml-4">
-                  <p className="text-2xl font-semibold text-gray-900 dark:text-white">
-                    {workspaces.reduce((total, workspace) => total + workspace.mediaAccounts.length, 0)}
-                  </p>
-                  <p className="text-sm text-gray-600 dark:text-gray-400">Connected Accounts</p>
+                  <p className="text-2xl font-semibold text-gray-900 dark:text-white">{totalWorkspaces}</p>
+                  <p className="text-sm text-gray-600 dark:text-gray-400">{totalWorkspaces === 1 ? 'Workspace' : 'Workspaces'}</p>
                 </div>
               </div>
             </div>
 
+            {totalAttention > 0 && (
+              <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-amber-200 dark:border-amber-800 p-6">
+                <div className="flex items-center">
+                  <div className="shrink-0">
+                    <div className="w-8 h-8 bg-amber-100 dark:bg-amber-900/20 rounded-lg flex items-center justify-center">
+                      <svg className="w-5 h-5 text-amber-600 dark:text-amber-400" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z" />
+                      </svg>
+                    </div>
+                  </div>
+                  <div className="ml-4">
+                    <p className="text-2xl font-semibold text-amber-600 dark:text-amber-400">{totalAttention}</p>
+                    <p className="text-sm text-gray-600 dark:text-gray-400">Need Attention</p>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
         )}
 
-
-
-        {/* Workspaces Section */}
+        {/* Organizations Section */}
         <div className="mb-6 sm:mb-8">
           <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center mb-4 sm:mb-6 gap-3 sm:gap-0">
             <h2 className="text-lg sm:text-xl lg:text-2xl font-bold text-gray-900 dark:text-white">
-              Your Workspaces
+              Your Organizations
             </h2>
-            <Link href="/workspace/create" className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors w-full sm:w-auto inline-block text-center">
-              Create Workspace
+            <Link href="/organization/create" className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors w-full sm:w-auto inline-block text-center">
+              Create Organization
             </Link>
           </div>
 
           {error ? (
             <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4">
-              <p className="text-sm sm:text-base text-red-800 dark:text-red-400">Error loading workspaces: {error}</p>
+              <p className="text-sm sm:text-base text-red-800 dark:text-red-400">Error loading organizations: {error}</p>
             </div>
-          ) : workspaces && workspaces.length > 0 ? (
+          ) : organizations && organizations.length > 0 ? (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              {workspaces.map((workspace) => (
-                <EnhancedWorkspaceCard key={workspace.id} workspace={workspace} />
+              {organizations.map((org) => (
+                <OrganizationCard key={org.id} org={org} />
               ))}
             </div>
           ) : (
@@ -128,20 +136,20 @@ export default async function Dashboard({ user }: DashboardProps) {
                 <Image
                   aria-hidden
                   src="/window.svg"
-                  alt="No workspaces icon"
+                  alt="No organizations icon"
                   width={24}
                   height={24}
                   className="dark:invert opacity-50 sm:w-8 sm:h-8"
                 />
               </div>
               <h3 className="text-base sm:text-lg font-medium text-gray-900 dark:text-white mb-2">
-                No workspaces yet
+                No organizations yet
               </h3>
               <p className="text-sm sm:text-base text-gray-600 dark:text-gray-400 mb-4">
-                Get started by creating your first workspace to organize your projects and media accounts.
+                Get started by creating your first organization to manage workspaces and team members.
               </p>
-              <Link href="/workspace/create" className="bg-blue-600 hover:bg-blue-700 text-white px-4 sm:px-6 py-2 rounded-lg text-sm sm:text-base font-medium transition-colors w-full sm:w-auto inline-block text-center">
-                Create Your First Workspace
+              <Link href="/organization/create" className="bg-blue-600 hover:bg-blue-700 text-white px-4 sm:px-6 py-2 rounded-lg text-sm sm:text-base font-medium transition-colors w-full sm:w-auto inline-block text-center">
+                Create Your First Organization
               </Link>
             </div>
           )}

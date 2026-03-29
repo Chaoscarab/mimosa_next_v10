@@ -16,6 +16,7 @@ interface BreadcrumbProps {
 export default function Breadcrumb({ items }: BreadcrumbProps) {
   const pathname = usePathname();
   const [workspaceNames, setWorkspaceNames] = useState<Record<string, string>>({});
+  const [orgNames, setOrgNames] = useState<Record<string, string>>({});
 
   const segments = pathname.split('/').filter(Boolean);
 
@@ -35,26 +36,48 @@ export default function Breadcrumb({ items }: BreadcrumbProps) {
       .catch(() => {});
   }, [pathname]);
 
+  // Fetch organization names for any organization ID segments in the path
+  useEffect(() => {
+    const orgIndex = segments.indexOf('organization');
+    const orgId = orgIndex !== -1 ? segments[orgIndex + 1] : undefined;
+    if (!orgId || orgId === 'create' || orgNames[orgId]) return;
+
+    fetch(`/api/organization?id=${encodeURIComponent(orgId)}`)
+      .then(res => res.ok ? res.json() : null)
+      .then(data => {
+        if (data?.organization?.name) {
+          setOrgNames(prev => ({ ...prev, [orgId]: data.organization.name }));
+        }
+      })
+      .catch(() => {});
+  }, [pathname]);
+
   // Generate breadcrumbs from pathname if no items provided
   const defaultItems: BreadcrumbItem[] = segments
     .map((segment, index, array) => {
       const href = '/' + array.slice(0, index + 1).join('/');
 
       // If this segment is a workspace ID (follows "workspace"), use the name
+      // If this segment is an organization ID (follows "organization"), use the name
       const prevSegment = index > 0 ? array[index - 1] : null;
-      const label = prevSegment === 'workspace' && workspaceNames[segment]
-        ? workspaceNames[segment]
-        : segment
-            .split('-')
-            .map(word => word.charAt(0).toUpperCase() + word.slice(1))
-            .join(' ');
+      let label: string;
+      if (prevSegment === 'workspace' && workspaceNames[segment]) {
+        label = workspaceNames[segment];
+      } else if (prevSegment === 'organization' && orgNames[segment]) {
+        label = orgNames[segment];
+      } else {
+        label = segment
+          .split('-')
+          .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+          .join(' ');
+      }
       
       // Last segment is current page (no link); intermediate segments
-      // that don't have their own page (e.g. /workspace) point to dashboard
+      // that don't have their own page (e.g. /workspace, /organization) point to dashboard
       const isLast = index === array.length - 1;
       const resolvedHref = isLast
         ? undefined
-        : segment === 'workspace'
+        : (segment === 'workspace' || segment === 'organization')
           ? '/'
           : href;
 

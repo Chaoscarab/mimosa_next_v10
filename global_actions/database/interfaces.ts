@@ -19,11 +19,37 @@ export interface Account {
 
 export interface Workspace {
   id: string;
-  ownerId: string;
-  owner: User;
+  organizationId: string;
+  organization: Organization;
   name: string;
   users: User[];
   mediaAccounts: MediaAccount[];
+}
+
+export interface Organization {
+  id: string;
+  name: string;
+  members: OrganizationMember[];
+  workspaces: Workspace[];
+  seatCount: number;
+  billingStatus: string;
+  stripeCustomerId?: string | null;
+  stripeSubscriptionId?: string | null;
+  gracePeriodEnd?: Date | null;
+  currentPeriodEnd?: Date | null;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface OrganizationMember {
+  id: string;
+  organizationId: string;
+  userId: string;
+  role: string; // "owner" | "admin" | "member"
+  user: User;
+  organization: Organization;
+  createdAt: Date;
+  updatedAt: Date;
 }
 
 export interface MediaAccount {

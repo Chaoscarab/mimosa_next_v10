@@ -11,22 +11,31 @@ export async function POST(req: Request) {
   }
 
   const body = await req.json();
-  const { seats } = body;
+  const { seats, organizationId } = body;
 
   if (typeof seats !== 'number' || seats < 1 || seats > 500) {
     return NextResponse.json({ error: 'Seat count must be between 1 and 500' }, { status: 400 });
   }
 
-  const organization = await prisma.organization.findUnique({
-    where: { userId: session.user.id },
+  // Verify user is owner of the organization
+  const membership = await prisma.organizationMember.findFirst({
+    where: {
+      userId: session.user.id,
+      role: 'owner',
+      ...(organizationId ? { organizationId } : {}),
+    },
+    include: { organization: true },
   });
 
-  if (!organization?.stripeSubscriptionId) {
+  if (!membership?.organization?.stripeSubscriptionId) {
     return NextResponse.json({ error: 'No active subscription' }, { status: 400 });
   }
 
+  const organization = membership.organization;
+  const subscriptionId = organization.stripeSubscriptionId!;
+
   // Get the subscription to find the subscription item ID
-  const subscription = await getStripe().subscriptions.retrieve(organization.stripeSubscriptionId);
+  const subscription = await getStripe().subscriptions.retrieve(subscriptionId);
   const subscriptionItem = subscription.items.data.find(
     (item) => item.price.id === SEAT_PRICE_ID
   );
@@ -36,7 +45,7 @@ export async function POST(req: Request) {
   }
 
   // Schedule seat change for next billing cycle using proration_behavior: 'none'
-  await getStripe().subscriptions.update(organization.stripeSubscriptionId, {
+  await getStripe().subscriptions.update(subscriptionId, {
     items: [
       {
         id: subscriptionItem.id,
@@ -59,22 +68,30 @@ export async function POST(req: Request) {
 }
 
 // DELETE /api/organization/subscription — cancel the subscription
-export async function DELETE() {
+export async function DELETE(req: Request) {
   const session = await auth();
   if (!session?.user?.id) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
-  const organization = await prisma.organization.findUnique({
-    where: { userId: session.user.id },
+  // Verify user is owner
+  const membership = await prisma.organizationMember.findFirst({
+    where: {
+      userId: session.user.id,
+      role: 'owner',
+    },
+    include: { organization: true },
   });
 
-  if (!organization?.stripeSubscriptionId) {
+  if (!membership?.organization?.stripeSubscriptionId) {
     return NextResponse.json({ error: 'No active subscription' }, { status: 400 });
   }
 
+  const organization = membership.organization;
+  const subscriptionId = organization.stripeSubscriptionId!;
+
   // Cancel at period end so user keeps access until current period expires
-  await getStripe().subscriptions.update(organization.stripeSubscriptionId, {
+  await getStripe().subscriptions.update(subscriptionId, {
     cancel_at_period_end: true,
   });
 

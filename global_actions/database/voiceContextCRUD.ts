@@ -47,7 +47,7 @@ export const upsertVoiceContext = async (data: CreateVoiceContextInput) => {
         id: data.mediaAccountId,
         workspace: {
           OR: [
-            { ownerId: session.user.id },
+            { organization: { members: { some: { userId: session.user.id } } } },
             { users: { some: { id: session.user.id } } }
           ]
         }
@@ -108,7 +108,7 @@ export const getVoiceContext = async (mediaAccountId: string) => {
         id: mediaAccountId,
         workspace: {
           OR: [
-            { ownerId: session.user.id },
+            { organization: { members: { some: { userId: session.user.id } } } },
             { users: { some: { id: session.user.id } } }
           ]
         }
@@ -142,7 +142,7 @@ export const deleteVoiceContext = async (mediaAccountId: string) => {
         id: mediaAccountId,
         workspace: {
           OR: [
-            { ownerId: session.user.id },
+            { organization: { members: { some: { userId: session.user.id } } } },
             { users: { some: { id: session.user.id } } }
           ]
         }

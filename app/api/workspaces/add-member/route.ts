@@ -19,16 +19,16 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Invalid friend code format' }, { status: 400 });
   }
 
-  // Verify the current user owns the workspace or is a member
+  // Verify the current user has access via org membership or workspace membership
   const workspace = await prisma.workspace.findFirst({
     where: {
       id: workspaceId,
       OR: [
-        { ownerId: session.user.id },
+        { organization: { members: { some: { userId: session.user.id, role: { in: ['owner', 'admin'] } } } } },
         { users: { some: { id: session.user.id } } },
       ],
     },
-    select: { id: true, ownerId: true },
+    select: { id: true, organizationId: true },
   });
 
   if (!workspace) {
@@ -43,11 +43,6 @@ export async function POST(req: NextRequest) {
 
   if (!targetUser) {
     return NextResponse.json({ error: 'No user found with that code' }, { status: 404 });
-  }
-
-  // Don't add the owner to their own workspace as a member
-  if (targetUser.id === workspace.ownerId) {
-    return NextResponse.json({ error: 'That user is already the workspace owner' }, { status: 400 });
   }
 
   // Check if already a member
@@ -74,7 +69,6 @@ export async function POST(req: NextRequest) {
   const updated = await prisma.workspace.findUnique({
     where: { id: workspaceId },
     select: {
-      owner: { select: { id: true, first_name: true, last_name: true } },
       users: { select: { id: true, first_name: true, last_name: true } },
     },
   });
@@ -82,7 +76,6 @@ export async function POST(req: NextRequest) {
   return NextResponse.json({
     success: true,
     addedUser: { first_name: targetUser.first_name, last_name: targetUser.last_name },
-    owner: updated?.owner,
     users: updated?.users ?? [],
   });
 }

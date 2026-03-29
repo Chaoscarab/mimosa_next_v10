@@ -2,6 +2,63 @@
 import {prisma} from "@/prisma";
 import { auth } from "@/lib/auth-server";
 
+// ── Organization-level queries ─────────────────────────────────────────────
+
+export interface OrganizationSummary {
+  id: string;
+  name: string;
+  role: string;
+  billingStatus: string;
+  workspaceCount: number;
+  totalAccounts: number;
+  accountsNeedingAttention: number;
+}
+
+export const readOrganizationsForUser = async (): Promise<{ result: OrganizationSummary[] | null; error: string | null }> => {
+  const session = await auth();
+  if (!session?.user?.id) {
+    return { result: null, error: "Unauthorized: No user session found." };
+  }
+
+  try {
+    const memberships = await prisma.organizationMember.findMany({
+      where: { userId: session.user.id },
+      include: {
+        organization: {
+          include: {
+            workspaces: {
+              select: {
+                id: true,
+                mediaAccounts: {
+                  select: { status: true },
+                },
+              },
+            },
+          },
+        },
+      },
+    });
+
+    const orgs: OrganizationSummary[] = memberships.map((m) => {
+      const allAccounts = m.organization.workspaces.flatMap((w) => w.mediaAccounts);
+      return {
+        id: m.organization.id,
+        name: m.organization.name,
+        role: m.role,
+        billingStatus: m.organization.billingStatus,
+        workspaceCount: m.organization.workspaces.length,
+        totalAccounts: allAccounts.length,
+        accountsNeedingAttention: allAccounts.filter((a) => a.status !== 'connected').length,
+      };
+    });
+
+    return { result: orgs, error: null };
+  } catch (e) {
+    console.error('Error reading organizations:', e);
+    return { result: null, error: 'Error reading organizations' };
+  }
+};
+
 
 
 // Example usage of createAccount with one user
@@ -17,7 +74,7 @@ await createAccount({
 
 */
 
-export const createWorkspace = async (workspaceName: string) => {
+export const createWorkspace = async (workspaceName: string, organizationId: string) => {
   
   const session = await auth()
   if(!session?.user?.id){
@@ -31,23 +88,40 @@ export const createWorkspace = async (workspaceName: string) => {
   if(workspaceName.length < 1 || workspaceName.length > 50) {
     return {result: null, error: "Workspace name must be between 1 and 50 characters."}
   }
-  
+
+  if(!organizationId) {
+    return {result: null, error: "Organization ID is required."};
+  }
+
+  // Verify user is an owner or admin of the organization
+  const membership = await prisma.organizationMember.findUnique({
+    where: {
+      organizationId_userId: {
+        organizationId,
+        userId: session.user.id
+      }
+    }
+  });
+
+  if(!membership || (membership.role !== 'owner' && membership.role !== 'admin')) {
+    return {result: null, error: "You don't have permission to create workspaces in this organization."};
+  }
+
   let existingWorkspace = await prisma.workspace.findFirst({
     where: {
       name: workspaceName,
-      ownerId: session.user.id // Ensure the workspace is unique for the user
+      organizationId: organizationId
     }})
     
   if(existingWorkspace) {
-    return {result: null, error: "Workspace with this name already exists."};
+    return {result: null, error: "Workspace with this name already exists in this organization."};
   }
 
-  // Remove ownerId from data to avoid Prisma type error
   let result = await prisma.workspace.create({
     data: {
-      name: workspaceName, // Ensure 'name' is present
-      owner: {
-        connect: { id: session.user.id }
+      name: workspaceName,
+      organization: {
+        connect: { id: organizationId }
       },
     },
   });
@@ -81,7 +155,7 @@ export interface WorkspaceSummary {
   name: string;
   mediaAccounts: WorkspaceMediaAccount[];
   users?: User[],
-  owner: User;
+  organizationId: string;
 }
 
 export const readWorkspaceForUser = async () => {
@@ -91,80 +165,94 @@ export const readWorkspaceForUser = async () => {
     return { result: null, error: "Unauthorized: No user session found." };
   }
   try{
-        let result = await prisma.user.findUnique({
-      where: { id: session.user.id },
+    // Get all organizations the user is a member of
+    const memberships = await prisma.organizationMember.findMany({
+      where: { userId: session.user.id },
+      select: { organizationId: true }
+    });
+    const orgIds = memberships.map(m => m.organizationId);
+
+    // Get workspaces that belong to user's orgs OR where user is directly assigned
+    const workspaces = await prisma.workspace.findMany({
+      where: {
+        OR: [
+          { organizationId: { in: orgIds } },
+          { users: { some: { id: session.user.id } } }
+        ]
+      },
       select: {
-        workspacesOwned: {
+        id: true,
+        name: true,
+        organizationId: true,
+        mediaAccounts: {
           select: {
             id: true,
+            provider: true,
+            providerId: true,
+            status: true,
             name: true,
-            mediaAccounts: {
-              select: {
-                id: true,
-                provider: true,
-                providerId: true,
-                status: true,
-                name: true,
-                processUrl: true
-              }
-            },
-            users: {
-              select: {
-                first_name: true, // If you use first_name/last_name, select those instead
-                last_name: true,
-                id: true,
-              }
-            },
-            owner: {
-              select: {
-                id: true,
-                first_name: true, // If you use first_name/last_name, select those instead
-                last_name: true,
-              }
-            }
+            processUrl: true
           }
         },
-        workspaces: {
+        users: {
           select: {
+            first_name: true,
+            last_name: true,
             id: true,
-            name: true,
-            mediaAccounts: {
-              select: {
-                id: true,
-                provider: true,
-                providerId: true,
-                status: true,
-                name: true,
-                processUrl: true
-              }
-            },
-            owner: {
-              select: {
-                id: true,
-                first_name: true, // If you use first_name/last_name, select those instead
-                last_name: true,
-              }
-            }
           }
         }
       }
     });
-    // Merge and deduplicate by workspace id
-    const allWorkspaces = [
-      ...(result?.workspacesOwned || []),
-      ...(result?.workspaces || [])
-    ];
 
-    // Remove duplicates by id
-    const uniqueWorkspaces = allWorkspaces.filter(
-      (ws, idx, arr) => arr.findIndex(w => w.id === ws.id) === idx
-    );
-    return { result: uniqueWorkspaces, error: null };
+    return { result: workspaces, error: null };
   } catch (e) {
     return { result: null, error: 'error reading accounts' };
   }
 };
-  
+
+export const readWorkspacesForOrganization = async (organizationId: string) => {
+  const session = await auth();
+  if (!session?.user?.id) {
+    return { result: null, error: "Unauthorized: No user session found." };
+  }
+
+  // Verify the user belongs to this organization
+  const membership = await prisma.organizationMember.findUnique({
+    where: {
+      organizationId_userId: { organizationId, userId: session.user.id },
+    },
+  });
+  if (!membership) {
+    return { result: null, error: "You are not a member of this organization." };
+  }
+
+  try {
+    const workspaces = await prisma.workspace.findMany({
+      where: { organizationId },
+      select: {
+        id: true,
+        name: true,
+        organizationId: true,
+        mediaAccounts: {
+          select: {
+            id: true,
+            provider: true,
+            providerId: true,
+            status: true,
+            name: true,
+            processUrl: true,
+          },
+        },
+        users: {
+          select: { first_name: true, last_name: true, id: true },
+        },
+      },
+    });
+    return { result: workspaces, error: null };
+  } catch (e) {
+    return { result: null, error: 'Error reading workspaces for organization' };
+  }
+};
 
 
 export const readUsersForWorkspace = async (id: string) => {
@@ -184,6 +272,29 @@ export const deleteWorkspace = async (id: string) => {
     const session = await auth()
   if(!session?.user?.id){
     return {result: null, error: "Unauthorized: No user session found."};
+  }
+
+  // Verify user is owner/admin of the workspace's organization
+  const workspace = await prisma.workspace.findUnique({
+    where: { id },
+    select: { organizationId: true }
+  });
+
+  if(!workspace) {
+    return {result: null, error: "Workspace not found."};
+  }
+
+  const membership = await prisma.organizationMember.findUnique({
+    where: {
+      organizationId_userId: {
+        organizationId: workspace.organizationId,
+        userId: session.user.id
+      }
+    }
+  });
+
+  if(!membership || (membership.role !== 'owner' && membership.role !== 'admin')) {
+    return {result: null, error: "You don't have permission to delete this workspace."};
   }
 
     return await prisma.workspace.delete({
