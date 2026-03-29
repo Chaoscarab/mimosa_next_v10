@@ -172,6 +172,12 @@
       "namedRegex": "^/api/stripe/webhook(?:/)?$"
     },
     {
+      "page": "/api/unipile/callback",
+      "regex": "^/api/unipile/callback(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/unipile/callback(?:/)?$"
+    },
+    {
       "page": "/api/unipile/hosted-auth",
       "regex": "^/api/unipile/hosted\\-auth(?:/)?$",
       "routeKeys": {},

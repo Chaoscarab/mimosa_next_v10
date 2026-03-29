@@ -16,6 +16,7 @@
   "/api/sn-people-searches/[id]/route": "app/api/sn-people-searches/[id]/route.js",
   "/api/sn-people-searches/route": "app/api/sn-people-searches/route.js",
   "/api/stripe/webhook/route": "app/api/stripe/webhook/route.js",
+  "/api/unipile/callback/route": "app/api/unipile/callback/route.js",
   "/api/unipile/hosted-auth/route": "app/api/unipile/hosted-auth/route.js",
   "/api/user/friend-code/route": "app/api/user/friend-code/route.js",
   "/api/workspaces/add-member/route": "app/api/workspaces/add-member/route.js",

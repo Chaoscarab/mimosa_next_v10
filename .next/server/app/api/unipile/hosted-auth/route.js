@@ -1,5 +1,5 @@
 var R=require("../../../../chunks/[turbopack]_runtime.js")("server/app/api/unipile/hosted-auth/route.js")
-R.c("server/chunks/[root-of-the-server]__0sadbtq._.js")
+R.c("server/chunks/[root-of-the-server]__0wxjxtl._.js")
 R.c("server/chunks/_0v8w_mk._.js")
 R.c("server/chunks/_028gsyf._.js")
 R.c("server/chunks/[root-of-the-server]__13~sq24._.js")

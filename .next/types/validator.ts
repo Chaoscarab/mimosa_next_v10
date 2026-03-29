@@ -281,6 +281,15 @@ type RouteHandlerConfig<Route extends AppRouteHandlerRoutes = AppRouteHandlerRou
   type __Unused = __Check
 }
 
+// Validate ../../app/api/unipile/callback/route.ts
+{
+  type __IsExpected<Specific extends RouteHandlerConfig<"/api/unipile/callback">> = Specific
+  const handler = {} as typeof import("../../app/api/unipile/callback/route.js")
+  type __Check = __IsExpected<typeof handler>
+  // @ts-ignore
+  type __Unused = __Check
+}
+
 // Validate ../../app/api/unipile/hosted-auth/route.ts
 {
   type __IsExpected<Specific extends RouteHandlerConfig<"/api/unipile/hosted-auth">> = Specific
