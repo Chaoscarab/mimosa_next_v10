@@ -54,8 +54,48 @@ export const readOrganizationsForUser = async (): Promise<{ result: Organization
 
     return { result: orgs, error: null };
   } catch (e) {
-    console.error('Error reading organizations:', e);
-    return { result: null, error: 'Error reading organizations' };
+    console.error('Error reading organizations via OrganizationMember:', e);
+
+    // Fallback for legacy DB state during org-restructure rollout.
+    // This supports environments where OrganizationMember/organizationId migration has not fully completed.
+    try {
+      const legacyRows = await prisma.$queryRaw<Array<{
+        id: string;
+        name: string | null;
+        billingStatus: string | null;
+        workspaceCount: bigint | number;
+        totalAccounts: bigint | number;
+        accountsNeedingAttention: bigint | number;
+      }>>`
+        SELECT
+          o."id" AS "id",
+          COALESCE(o."name", 'My Organization') AS "name",
+          COALESCE(o."billingStatus", 'none') AS "billingStatus",
+          COUNT(DISTINCT w."id")::bigint AS "workspaceCount",
+          COUNT(ma."id")::bigint AS "totalAccounts",
+          COUNT(*) FILTER (WHERE ma."status" IS NOT NULL AND ma."status" <> 'connected')::bigint AS "accountsNeedingAttention"
+        FROM "Organization" o
+        LEFT JOIN "Workspace" w ON w."ownerId" = o."userId"
+        LEFT JOIN "MediaAccount" ma ON ma."workspaceId" = w."id"
+        WHERE o."userId" = ${session.user.id}
+        GROUP BY o."id", o."name", o."billingStatus"
+      `;
+
+      const orgs: OrganizationSummary[] = legacyRows.map((row) => ({
+        id: row.id,
+        name: row.name ?? 'My Organization',
+        role: 'owner',
+        billingStatus: row.billingStatus ?? 'none',
+        workspaceCount: Number(row.workspaceCount),
+        totalAccounts: Number(row.totalAccounts),
+        accountsNeedingAttention: Number(row.accountsNeedingAttention),
+      }));
+
+      return { result: orgs, error: null };
+    } catch (legacyError) {
+      console.error('Error reading organizations via legacy fallback:', legacyError);
+      return { result: null, error: 'Error reading organizations' };
+    }
   }
 };
 
