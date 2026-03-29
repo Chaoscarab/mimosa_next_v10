@@ -30,11 +30,12 @@ export async function POST() {
 
     const now = Math.floor(Date.now() / 1000);
 
-    // Minimal token: only userId, iat, exp
+    // Token includes userId and permissions for socket access
     // The services server resolves workspace access from DB + X-Workspace-Id header
     const token = jwt.sign(
       {
         userId: session.user.id,
+        permissions: ['process_status', 'worker_control'],
         iat: now,
         exp: now + TOKEN_EXPIRY_SECONDS,
       },
