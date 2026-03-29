@@ -1,10 +1,9 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useParams } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import { createWorkspace, addUserToWorkspace } from '@/global_actions/database/workspaceCRUD';
-import Header from '@/components/header/Header';
 
 interface User {
   id: string;
@@ -17,6 +16,7 @@ interface User {
 
 export default function CreateWorkspacePage() {
   const router = useRouter();
+  const params = useParams();
   const { data: session, status } = useSession();
   const [workspaceName, setWorkspaceName] = useState('');
   const [selectedUsers, setSelectedUsers] = useState<string[]>([]);
@@ -26,7 +26,7 @@ export default function CreateWorkspacePage() {
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
   const [workspaceId, setWorkspaceId] = useState<string | null>(null);
-  const [organizationId, setOrganizationId] = useState<string | null>(null);
+  const organizationId = params.id as string;
 
   // Redirect if not authenticated
   useEffect(() => {
@@ -36,22 +36,6 @@ export default function CreateWorkspacePage() {
       return;
     }
   }, [session, status, router]);
-
-  // Fetch organization ID
-  useEffect(() => {
-    const fetchOrg = async () => {
-      try {
-        const res = await fetch('/api/organization');
-        if (res.ok) {
-          const data = await res.json();
-          setOrganizationId(data.organization?.id || null);
-        }
-      } catch {
-        // silently fail
-      }
-    };
-    fetchOrg();
-  }, []);
 
   // Fetch users from API
   useEffect(() => {
@@ -151,24 +135,13 @@ export default function CreateWorkspacePage() {
     return null;
   }
 
-  const user = {
-    id: (session.user as any)?.id,
-    first_name: session.user?.name?.split(' ')[0] || null,
-    last_name: session.user?.name?.split(' ')[1] || null,
-    email: session.user?.email,
-    image: session.user?.image,
-  };
-
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <Header user={user} variant="dashboard" currentPage="create-workspace" />
-      
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-        {/* Header */}
-        <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">Create New Workspace</h1>
-          <p className="text-gray-600 dark:text-gray-300">Set up your workspace, add team members, and connect your accounts</p>
-        </div>
+    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      {/* Header */}
+      <div className="text-center mb-8">
+        <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">Create New Workspace</h1>
+        <p className="text-gray-600 dark:text-gray-300">Set up your workspace, add team members, and connect your accounts</p>
+      </div>
 
         <form onSubmit={handleSubmit} className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 space-y-8">
           {error && (
@@ -263,8 +236,8 @@ export default function CreateWorkspacePage() {
               <button
                 type="button"
                 onClick={() => {
-                  // Force a hard refresh of the dashboard to show new workspace
-                  window.location.href = '/';
+                  // Force a hard refresh of the organization page to show new workspace
+                  window.location.href = `/organization/${organizationId}`;
                 }}
                 className="px-6 py-2 text-sm font-medium text-white bg-green-600 border border-transparent rounded-md shadow-sm hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
               >
@@ -291,7 +264,6 @@ export default function CreateWorkspacePage() {
             )}
           </div>
         </form>
-      </div>
     </div>
   );
 }

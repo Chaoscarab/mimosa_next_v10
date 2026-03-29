@@ -57,7 +57,7 @@ export default function EnhancedWorkspaceCard({ workspace }: EnhancedWorkspaceCa
             </p>
           </div>
           <Link
-            href={`/workspace/${workspace.id}`}
+            href={`/organization/${workspace.organizationId}/workspace/${workspace.id}`}
             className="px-4 py-2 text-sm font-medium text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-lg transition-colors"
           >
             Manage
@@ -114,7 +114,7 @@ export default function EnhancedWorkspaceCard({ workspace }: EnhancedWorkspaceCa
                 </div>
                 <p className="text-gray-600 dark:text-gray-400">No accounts connected</p>
                 <Link
-                  href={`/workspace/${workspace.id}`}
+                  href={`/organization/${workspace.organizationId}/workspace/${workspace.id}`}
                   className="inline-flex items-center mt-4 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg transition-colors"
                 >
                   Connect Account

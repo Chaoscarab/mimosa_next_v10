@@ -24,7 +24,7 @@ export default function Breadcrumb({ items }: BreadcrumbProps) {
   useEffect(() => {
     const wsIndex = segments.indexOf('workspace');
     const wsId = wsIndex !== -1 ? segments[wsIndex + 1] : undefined;
-    if (!wsId || workspaceNames[wsId]) return;
+    if (!wsId || wsId === 'create' || workspaceNames[wsId]) return;
 
     fetch('/api/workspaces')
       .then(res => res.ok ? res.json() : null)
@@ -73,13 +73,26 @@ export default function Breadcrumb({ items }: BreadcrumbProps) {
       }
       
       // Last segment is current page (no link); intermediate segments
-      // that don't have their own page (e.g. /workspace, /organization) point to dashboard
+      // that don't have their own page point appropriately:
+      // - "organization" at root → dashboard
+      // - "workspace" nested under org → parent org page
       const isLast = index === array.length - 1;
-      const resolvedHref = isLast
-        ? undefined
-        : (segment === 'workspace' || segment === 'organization')
-          ? '/'
-          : href;
+      let resolvedHref: string | undefined;
+      if (isLast) {
+        resolvedHref = undefined;
+      } else if (segment === 'organization') {
+        resolvedHref = '/';
+      } else if (segment === 'workspace') {
+        // Link to parent org page (e.g. /organization/orgId)
+        const orgIdx = array.indexOf('organization');
+        if (orgIdx !== -1 && orgIdx + 1 < array.length) {
+          resolvedHref = '/' + array.slice(0, orgIdx + 2).join('/');
+        } else {
+          resolvedHref = '/';
+        }
+      } else {
+        resolvedHref = href;
+      }
 
       return { label, href: resolvedHref };
     });

@@ -18,7 +18,7 @@ export default function WorkspacePage() {
   const router = useRouter();
   const params = useParams();
   const searchParams = useSearchParams();
-  const workspaceId = params.id as string;
+  const workspaceId = params.workspaceId as string;
 
   const socket = useSocket();
 

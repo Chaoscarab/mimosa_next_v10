@@ -135,7 +135,7 @@ export default async function OrganizationWorkspacesPage({ params }: PageProps) 
           </h2>
           {isOwnerOrAdmin && (
             <Link
-              href={`/workspace/create?organizationId=${organizationId}`}
+              href={`/organization/${organizationId}/workspace/create`}
               className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors w-full sm:w-auto inline-block text-center"
             >
               Create Workspace
@@ -173,7 +173,7 @@ export default async function OrganizationWorkspacesPage({ params }: PageProps) 
             </p>
             {isOwnerOrAdmin && (
               <Link
-                href={`/workspace/create?organizationId=${organizationId}`}
+                href={`/organization/${organizationId}/workspace/create`}
                 className="bg-blue-600 hover:bg-blue-700 text-white px-4 sm:px-6 py-2 rounded-lg text-sm sm:text-base font-medium transition-colors w-full sm:w-auto inline-block text-center"
               >
                 Create Your First Workspace

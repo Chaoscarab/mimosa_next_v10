@@ -60,7 +60,7 @@ export async function POST(request: NextRequest) {
           { users: { some: { id: session.user.id } } }
         ]
       },
-      select: { id: true }
+      select: { id: true, organizationId: true }
     });
 
     if (!workspaceAccess) {
@@ -79,8 +79,8 @@ export async function POST(request: NextRequest) {
       providers: providers.length === 1 && providers[0] === '*' ? '*' : providers,
       api_url: UNIPILE_API_URL,
       expiresOn,
-      success_redirect_url: `${process.env.NEXTAUTH_URL}/workspace/${workspaceId}?connection=success`,
-      failure_redirect_url: `${process.env.NEXTAUTH_URL}/workspace/${workspaceId}?connection=failed`,
+      success_redirect_url: `${process.env.NEXTAUTH_URL}/organization/${workspaceAccess.organizationId}/workspace/${workspaceId}?connection=success`,
+      failure_redirect_url: `${process.env.NEXTAUTH_URL}/organization/${workspaceAccess.organizationId}/workspace/${workspaceId}?connection=failed`,
       notify_url: `${process.env.NEXTAUTH_URL}/api/unipile/callback`,
       name: `${session.user.id}:${workspaceId}` // Format: userId:workspaceId for callback matching
     };
