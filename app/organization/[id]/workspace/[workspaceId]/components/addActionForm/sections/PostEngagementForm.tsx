@@ -4,6 +4,7 @@ import { useState, useEffect, useMemo, useCallback } from 'react';
 import { useSession } from 'next-auth/react';
 import { useSocket } from '@/lib/socket/SocketProvider';
 import { v4 as uuidv4 } from 'uuid';
+import { getVoiceContext } from '@/global_actions/database/voiceContextCRUD';
 
 import CPostSearchParamsList from './searchForm/structure/CPostSearch/CPostSearchParamsList';
 import type { GetParams } from './searchForm/structure/CPostSearch/CPostSearchParamsList';
@@ -45,6 +46,14 @@ interface PostEngagementFormProps {
   mediaAccountId: string;
   workspaceId: string;
   onScheduled?: () => void;
+}
+
+interface SeriesComment {
+  postId: string;
+  rating: number;
+  authorId: string;
+  comment: string | null;
+  error: string | null;
 }
 
 // ── Default search form state ────────────────────────────────────────────────
@@ -306,6 +315,25 @@ export default function PostEngagementForm({
   const [showUpdateModal, setShowUpdateModal] = useState(false);
   const [pendingSave, setPendingSave] = useState(false);
 
+  // AI suggestion state
+  const [aiIntent, setAiIntent] = useState('');
+  const [isAiSuggesting, setIsAiSuggesting] = useState(false);
+  const [aiAnalysis, setAiAnalysis] = useState<string | null>(null);
+  const [aiEntitySearches, setAiEntitySearches] = useState<Array<{ field: string; searchType: string; searchTerms: string[] }>>([]);
+  const [aiPhase1Suggestions, setAiPhase1Suggestions] = useState<Record<string, unknown> | null>(null);
+  const [aiError, setAiError] = useState<string | null>(null);
+
+  // Series state
+  const [seriesIntent, setSeriesIntent] = useState('');
+  const [isSeriesRunning, setIsSeriesRunning] = useState(false);
+  const [seriesStatus, setSeriesStatus] = useState<string | null>(null);
+  const [seriesPosts, setSeriesPosts] = useState<PostSearchResult[]>([]);
+  const [seriesComments, setSeriesComments] = useState<SeriesComment[]>([]);
+  const [seriesError, setSeriesError] = useState<string | null>(null);
+
+  // Voice context (needed for series)
+  const [voiceContext, setVoiceContext] = useState<{ styleSummary: string; backgroundSummary: string } | null>(null);
+
   // ── Load saved searches ──────────────────────────────────────────────────
   const loadSavedSearches = useCallback(async () => {
     try {
@@ -321,9 +349,15 @@ export default function PostEngagementForm({
 
   useEffect(() => {
     loadSavedSearches();
-  }, [loadSavedSearches]);
+    // Load voice context for series feature
+    getVoiceContext(mediaAccountId).then(({ result }) => {
+      if (result?.styleSummary && result?.backgroundSummary) {
+        setVoiceContext({ styleSummary: result.styleSummary, backgroundSummary: result.backgroundSummary });
+      }
+    }).catch(() => {});
+  }, [loadSavedSearches, mediaAccountId]);
 
-  // ── Socket listener for post search results ──────────────────────────────
+  // ── Socket listener for post search results + AI suggestions ───────────
   useEffect(() => {
     if (!socket) return;
 
@@ -340,6 +374,63 @@ export default function PostEngagementForm({
           setSampleError(data.message ?? 'Failed to fetch sample data');
           setSampleResults([]);
           setIsFetchingSample(false);
+        }
+      }
+
+      if (payload.type === 'ai_post_search_suggest_response') {
+        if (data.status === 'processing') return;
+
+        if (data.status === 'error') {
+          setAiError(data.message ?? 'AI suggestion failed');
+          setIsAiSuggesting(false);
+          return;
+        }
+
+        if (data.status === 'success' && data.phase === 1) {
+          const suggestions = data.suggestions as Record<string, unknown> | null;
+          setAiPhase1Suggestions(suggestions);
+          setAiEntitySearches(data.entitySearches ?? []);
+          setAiAnalysis(data.analysis ?? null);
+          setAiError(null);
+
+          // Apply non-entity fields to the form immediately
+          if (suggestions) {
+            applyAiSuggestions(suggestions);
+          }
+          setIsAiSuggesting(false);
+        }
+
+        if (data.status === 'success' && data.phase === 2) {
+          const finalParams = data.finalParams as Record<string, unknown> | null;
+          if (data.analysis) {
+            setAiAnalysis((prev) => (prev ? prev + '\n\n--- Entity Selection ---\n' + data.analysis : data.analysis));
+          }
+          if (finalParams) {
+            applyAiSuggestions(finalParams);
+          }
+          setIsAiSuggesting(false);
+        }
+      }
+
+      if (payload.type === 'series_post_search_response') {
+        if (data.status === 'processing') {
+          setSeriesStatus(data.message ?? `${data.phase ?? 'processing'}…`);
+          return;
+        }
+
+        if (data.status === 'error') {
+          setSeriesError(data.message ?? 'Series search failed');
+          setIsSeriesRunning(false);
+          setSeriesStatus(null);
+          return;
+        }
+
+        if (data.status === 'success' && data.phase === 'complete') {
+          setSeriesPosts(data.posts ?? []);
+          setSeriesComments(data.comments ?? []);
+          setSeriesError(null);
+          setIsSeriesRunning(false);
+          setSeriesStatus(null);
         }
       }
     };
@@ -393,6 +484,142 @@ export default function PostEngagementForm({
     }
     return clean;
   }, [searchValues]);
+
+  // ── Apply AI suggestions to form ──────────────────────────────────────────
+  const applyAiSuggestions = useCallback((suggestions: Record<string, unknown>) => {
+    setSearchValues((prev) => {
+      const next = { ...prev };
+      for (const [key, value] of Object.entries(suggestions)) {
+        if (value === undefined || value === null) continue;
+        if (key === 'name' || key === 'keywords' || key === 'sort_by' || key === 'date_posted' || key === 'content_type') {
+          next[key] = value;
+        } else if (key === 'posted_by' || key === 'mentioning' || key === 'author') {
+          const obj = value as Record<string, unknown>;
+          const mapped: Record<string, unknown> = {};
+          for (const [field, val] of Object.entries(obj)) {
+            if (Array.isArray(val) && val.length > 0 && typeof val[0] === 'object' && 'id' in val[0]) {
+              mapped[field] = val as ParamObj[];
+            } else if (typeof val === 'boolean') {
+              mapped[field] = val || undefined;
+            }
+          }
+          if (Object.keys(mapped).length > 0) {
+            next[key] = { ...((prev[key] as Record<string, unknown>) ?? {}), ...mapped };
+          }
+        }
+      }
+      return next;
+    });
+
+    // Activate corresponding parameter chips
+    const paramsToActivate = CPostSearchParamsList.filter((param) => {
+      const v = suggestions[param.field];
+      if (v && typeof v === 'object' && !Array.isArray(v)) return Object.keys(v as object).length > 0;
+      return v !== undefined && v !== null && v !== '';
+    });
+    setSelectedParams((prev) => {
+      const existing = new Set(prev.map((p) => p.field));
+      const toAdd = paramsToActivate.filter((p) => !existing.has(p.field)).map((p) => ({
+        label: p.label, field: p.field, type: p.type, needs_id: p.needs_id, suggested: p.suggested,
+      } as ItemProperties));
+      return toAdd.length > 0 ? [...prev, ...toAdd] : prev;
+    });
+  }, []);
+
+  // ── Request AI suggestion via socket ────────────────────────────────────
+  const requestAiSuggestion = useCallback(() => {
+    if (!socket?.connected || !aiIntent.trim()) return;
+    setIsAiSuggesting(true);
+    setAiError(null);
+    setAiAnalysis(null);
+    setAiEntitySearches([]);
+    setAiPhase1Suggestions(null);
+
+    socket.emit('action:submit', {
+      mediaAccountId,
+      type: 'ai_post_search_suggest',
+      data: {
+        uuid: uuidv4(),
+        workspaceId,
+        userId,
+        intentDescription: aiIntent.trim(),
+      },
+    });
+  }, [socket, mediaAccountId, workspaceId, userId, aiIntent]);
+
+  // ── Download AI analysis as text file ───────────────────────────────────
+  const downloadAnalysis = useCallback(() => {
+    if (!aiAnalysis) return;
+    const blob = new Blob([aiAnalysis], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `ai-search-analysis-${new Date().toISOString().slice(0, 10)}.txt`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }, [aiAnalysis]);
+
+  // ── Start series: multi-page search + rank + comment ────────────────────
+  const startSeries = useCallback(() => {
+    if (!socket?.connected || !voiceContext || !seriesIntent.trim()) return;
+    setIsSeriesRunning(true);
+    setSeriesError(null);
+    setSeriesStatus('Starting series…');
+    setSeriesPosts([]);
+    setSeriesComments([]);
+
+    const payload = buildSearchPayload();
+
+    socket.emit('action:submit', {
+      mediaAccountId,
+      type: 'series_post_search',
+      data: {
+        uuid: uuidv4(),
+        workspaceId,
+        userId,
+        searchParams: payload,
+        backgroundSummary: voiceContext.backgroundSummary,
+        styleSummary: voiceContext.styleSummary,
+        intent: seriesIntent.trim(),
+      },
+    });
+  }, [socket, mediaAccountId, workspaceId, userId, voiceContext, seriesIntent, buildSearchPayload]);
+
+  // ── Download per-post report ────────────────────────────────────────────
+  const downloadPostReport = useCallback((postId: string) => {
+    const post = seriesPosts.find(p => p.id === postId);
+    const commentData = seriesComments.find(c => c.postId === postId);
+    if (!post || !commentData) return;
+
+    const lines = [
+      `POST ENGAGEMENT REPORT`,
+      `Generated: ${new Date().toISOString()}`,
+      ``,
+      `── Post Details ──`,
+      `Author: ${post.author?.name ?? 'Unknown'}`,
+      `Headline: ${post.author?.headline ?? ''}`,
+      `Date: ${post.date ?? 'N/A'}`,
+      `Reactions: ${post.reaction_counter ?? 0}  Comments: ${post.comment_counter ?? 0}  Reposts: ${post.repost_counter ?? 0}`,
+      ``,
+      `── Post Content ──`,
+      post.text ?? '(no text)',
+      ``,
+      `── AI Rating ──`,
+      `Score: ${commentData.rating}/10`,
+      `Author ID: ${commentData.authorId}`,
+      ``,
+      `── Generated Comment ──`,
+      commentData.comment ?? '(comment generation failed)',
+    ];
+
+    const blob = new Blob([lines.join('\n')], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `post-report-${postId.replace(/[^a-zA-Z0-9]/g, '_').slice(0, 40)}.txt`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }, [seriesPosts, seriesComments]);
 
   // ── Param input renderer ─────────────────────────────────────────────────
   const renderParamInput = useCallback((param: ItemProperties) => {
@@ -641,6 +868,63 @@ export default function PostEngagementForm({
         />
       </div>
 
+      {/* AI Suggestion Section */}
+      <div className="p-3 border border-purple-300 dark:border-purple-700 rounded-lg bg-purple-50 dark:bg-purple-900/20 space-y-2">
+        <label className="block text-xs font-medium text-purple-700 dark:text-purple-300">
+          AI Search Suggestions
+        </label>
+        <div className="flex gap-2">
+          <textarea
+            value={aiIntent}
+            onChange={(e) => setAiIntent(e.target.value)}
+            placeholder="Describe the posts you want to find… e.g. 'Posts from SaaS founders about AI product launches in the last week'"
+            rows={2}
+            className="flex-1 px-3 py-2 border border-purple-300 dark:border-purple-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-purple-500 resize-none"
+          />
+          <button
+            type="button"
+            onClick={requestAiSuggestion}
+            disabled={isAiSuggesting || !aiIntent.trim() || !socketConnected}
+            className="px-4 py-2 text-sm font-medium text-white bg-purple-600 rounded-md hover:bg-purple-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors self-end"
+          >
+            {isAiSuggesting ? (
+              <span className="flex items-center gap-1.5">
+                <span className="animate-spin rounded-full h-3.5 w-3.5 border-2 border-white border-t-transparent" />
+                Thinking…
+              </span>
+            ) : 'AI Suggest'}
+          </button>
+        </div>
+
+        {aiError && (
+          <p className="text-xs text-red-600 dark:text-red-400">{aiError}</p>
+        )}
+
+        {aiAnalysis && (
+          <div className="space-y-1">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-medium text-purple-600 dark:text-purple-400">AI Analysis</span>
+              <button
+                type="button"
+                onClick={downloadAnalysis}
+                className="text-xs text-purple-600 dark:text-purple-400 hover:underline"
+              >
+                Download
+              </button>
+            </div>
+            <div className="max-h-32 overflow-y-auto p-2 bg-white dark:bg-gray-800 rounded border border-purple-200 dark:border-purple-700 text-xs text-gray-700 dark:text-gray-300 whitespace-pre-wrap">
+              {aiAnalysis}
+            </div>
+          </div>
+        )}
+
+        {aiEntitySearches.length > 0 && !isAiSuggesting && (
+          <p className="text-xs text-purple-600 dark:text-purple-400">
+            Entity lookups needed: {aiEntitySearches.map(e => `${e.field} (${e.searchTerms.join(', ')})`).join('; ')}
+          </p>
+        )}
+      </div>
+
       {/* Parameter picker */}
       <ParameterDisplay
         fields={CPostSearchParamsList as any}
@@ -691,6 +975,109 @@ export default function PostEngagementForm({
         Activate immediately
         <span className="text-xs text-gray-500 dark:text-gray-400">(worker will begin post engagement when saved)</span>
       </label>
+
+      {/* ── Series Section ──────────────────────────────────────────────── */}
+      <div className="p-3 border border-amber-300 dark:border-amber-700 rounded-lg bg-amber-50 dark:bg-amber-900/20 space-y-2">
+        <label className="block text-xs font-medium text-amber-700 dark:text-amber-300">
+          Series — Multi-Page Search + AI Comments
+        </label>
+
+        {!voiceContext && (
+          <p className="text-xs text-amber-600 dark:text-amber-400">
+            Brand profile required. Please generate one in the Voice Context form first.
+          </p>
+        )}
+
+        <div className="flex gap-2">
+          <textarea
+            value={seriesIntent}
+            onChange={(e) => setSeriesIntent(e.target.value)}
+            placeholder="Describe your engagement intent… e.g. 'Comment on posts about sales automation to build authority in RevOps'"
+            rows={2}
+            className="flex-1 px-3 py-2 border border-amber-300 dark:border-amber-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 resize-none"
+          />
+          <button
+            type="button"
+            onClick={startSeries}
+            disabled={isSeriesRunning || !seriesIntent.trim() || !socketConnected || !voiceContext}
+            className="px-4 py-2 text-sm font-medium text-white bg-amber-600 rounded-md hover:bg-amber-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors self-end"
+          >
+            {isSeriesRunning ? (
+              <span className="flex items-center gap-1.5">
+                <span className="animate-spin rounded-full h-3.5 w-3.5 border-2 border-white border-t-transparent" />
+                Running…
+              </span>
+            ) : 'Series'}
+          </button>
+        </div>
+
+        {seriesStatus && isSeriesRunning && (
+          <p className="text-xs text-amber-600 dark:text-amber-400 flex items-center gap-1.5">
+            <span className="animate-spin rounded-full h-3 w-3 border-2 border-amber-500 border-t-transparent" />
+            {seriesStatus}
+          </p>
+        )}
+
+        {seriesError && (
+          <p className="text-xs text-red-600 dark:text-red-400">{seriesError}</p>
+        )}
+
+        {seriesComments.length > 0 && (
+          <div className="space-y-2">
+            <p className="text-xs font-medium text-amber-700 dark:text-amber-300 uppercase tracking-wide">
+              Series Results — {seriesComments.length} qualifying post{seriesComments.length !== 1 ? 's' : ''}
+            </p>
+            <div className="max-h-96 overflow-y-auto space-y-2 pr-1">
+              {seriesComments.map((sc) => {
+                const post = seriesPosts.find(p => p.id === sc.postId);
+                return (
+                  <div key={sc.postId} className="px-3 py-2 rounded-lg border border-amber-200 dark:border-amber-700 bg-white dark:bg-gray-800 text-xs space-y-1.5">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex-1 min-w-0">
+                        <p className="font-medium text-gray-900 dark:text-white">
+                          {post?.author?.name ?? 'Unknown Author'}
+                          {post?.author?.is_company && <span className="ml-1 text-gray-400">(Company)</span>}
+                        </p>
+                        {post?.author?.headline && (
+                          <p className="text-gray-500 dark:text-gray-400 text-[10px] truncate">{post.author.headline}</p>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <span className={`px-1.5 py-0.5 rounded font-semibold ${
+                          sc.rating >= 9 ? 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-400'
+                            : sc.rating >= 8 ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-400'
+                            : 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-400'
+                        }`}>
+                          {sc.rating}/10
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => downloadPostReport(sc.postId)}
+                          className="text-amber-600 dark:text-amber-400 hover:underline text-[10px]"
+                        >
+                          Download
+                        </button>
+                      </div>
+                    </div>
+                    {post?.text && (
+                      <p className="text-gray-600 dark:text-gray-300 line-clamp-2">{post.text}</p>
+                    )}
+                    {sc.comment && (
+                      <div className="p-2 bg-amber-50 dark:bg-amber-900/20 rounded border border-amber-200 dark:border-amber-700 text-gray-700 dark:text-gray-300">
+                        <span className="text-[10px] font-medium text-amber-600 dark:text-amber-400 uppercase">Generated Comment:</span>
+                        <p className="mt-0.5">{sc.comment}</p>
+                      </div>
+                    )}
+                    {sc.error && (
+                      <p className="text-red-500 text-[10px]">Comment failed: {sc.error}</p>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+      </div>
 
       {/* Socket status hint */}
       {!socketConnected && (
