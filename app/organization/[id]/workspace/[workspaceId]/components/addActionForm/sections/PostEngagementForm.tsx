@@ -330,6 +330,7 @@ export default function PostEngagementForm({
   const [seriesPosts, setSeriesPosts] = useState<PostSearchResult[]>([]);
   const [seriesComments, setSeriesComments] = useState<SeriesComment[]>([]);
   const [seriesError, setSeriesError] = useState<string | null>(null);
+  const [allowStories, setAllowStories] = useState(false);
 
   // Voice context (needed for series)
   const [voiceContext, setVoiceContext] = useState<{ styleSummary: string; backgroundSummary: string } | null>(null);
@@ -461,13 +462,33 @@ export default function PostEngagementForm({
     setSearchValues((prev) => ({ ...prev, [field]: value }));
   }, []);
 
-  // ── Build search params for API (extract IDs from ParamObj arrays) ────────
+  // ── Build save payload (preserves {id,label} objects for human-readable storage) ──
   const buildSearchPayload = useCallback(() => {
     const clean: Record<string, unknown> = {};
     for (const [k, v] of Object.entries(searchValues)) {
       if (v === undefined || v === null || v === '') continue;
       if (k === 'posted_by' || k === 'mentioning' || k === 'author') {
-        // Extract IDs from ParamObj arrays
+        const obj = v as Record<string, unknown>;
+        const mapped: Record<string, unknown> = {};
+        for (const [field, val] of Object.entries(obj)) {
+          if (val !== undefined && val !== null && val !== false) {
+            mapped[field] = val;
+          }
+        }
+        if (Object.keys(mapped).length > 0) clean[k] = mapped;
+      } else {
+        clean[k] = v;
+      }
+    }
+    return clean;
+  }, [searchValues]);
+
+  // ── Build API search payload (extracts IDs from ParamObj arrays for the search API) ──
+  const buildSearchApiPayload = useCallback(() => {
+    const clean: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(searchValues)) {
+      if (v === undefined || v === null || v === '') continue;
+      if (k === 'posted_by' || k === 'mentioning' || k === 'author') {
         const obj = v as Record<string, unknown>;
         const mapped: Record<string, unknown> = {};
         for (const [field, val] of Object.entries(obj)) {
@@ -568,7 +589,7 @@ export default function PostEngagementForm({
     setSeriesPosts([]);
     setSeriesComments([]);
 
-    const payload = buildSearchPayload();
+    const payload = buildSearchApiPayload();
 
     socket.emit('action:submit', {
       mediaAccountId,
@@ -581,9 +602,10 @@ export default function PostEngagementForm({
         backgroundSummary: voiceContext.backgroundSummary,
         styleSummary: voiceContext.styleSummary,
         intent: seriesIntent.trim(),
+        allowStories,
       },
     });
-  }, [socket, mediaAccountId, workspaceId, userId, voiceContext, seriesIntent, buildSearchPayload]);
+  }, [socket, mediaAccountId, workspaceId, userId, voiceContext, seriesIntent, allowStories, buildSearchApiPayload]);
 
   // ── Download per-post report ────────────────────────────────────────────
   const downloadPostReport = useCallback((postId: string) => {
@@ -681,7 +703,7 @@ export default function PostEngagementForm({
     setSampleResults([]);
 
     const uuid = uuidv4();
-    const payload = buildSearchPayload();
+    const payload = buildSearchApiPayload();
     socket.emit('action:submit', {
       mediaAccountId,
       type: 'c_post_search',
@@ -696,13 +718,13 @@ export default function PostEngagementForm({
       const res = await fetch(`/api/post-engagement-searches/${id}`);
       if (res.ok) {
         const data = await res.json();
-        // Convert stored ID arrays back to ParamObj arrays for posted_by, mentioning, author
+        // Normalize legacy data: convert plain string arrays to {id, label} objects
         const formData = { ...data };
         for (const objField of ['posted_by', 'mentioning', 'author']) {
           if (formData[objField] && typeof formData[objField] === 'object') {
             const obj = { ...formData[objField] };
             for (const key of ['member', 'company']) {
-              if (Array.isArray(obj[key])) {
+              if (Array.isArray(obj[key]) && obj[key].length > 0 && typeof obj[key][0] === 'string') {
                 obj[key] = obj[key].map((id: string) => ({ id, label: id }));
               }
             }
@@ -1010,6 +1032,16 @@ export default function PostEngagementForm({
             ) : 'Series'}
           </button>
         </div>
+
+        <label className="flex items-center gap-2 text-xs text-amber-700 dark:text-amber-300 cursor-pointer">
+          <input
+            type="checkbox"
+            checked={allowStories}
+            onChange={(e) => setAllowStories(e.target.checked)}
+            className="w-3.5 h-3.5 rounded border-amber-400 dark:border-amber-600 text-amber-600 focus:ring-amber-500"
+          />
+          Allow fabricated stories / anecdotes in comments
+        </label>
 
         {seriesStatus && isSeriesRunning && (
           <p className="text-xs text-amber-600 dark:text-amber-400 flex items-center gap-1.5">

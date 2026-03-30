@@ -382,11 +382,13 @@ model Cursor {
 }
 
 model Invitation {
-  id             String       @id @default(cuid())
-  mediaAccount   MediaAccount @relation(fields: [mediaAccountId], references: [id], onDelete: Cascade)
-  mediaAccountId String
-  inviteId       String
-  invitedUserId  String
+  id                  String       @id @default(cuid())
+  mediaAccount        MediaAccount @relation(fields: [mediaAccountId], references: [id], onDelete: Cascade)
+  mediaAccountId      String
+  inviteId            String
+  invitedUserId       String
+  invitedUserName     String?
+  connectionMessageId String?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
