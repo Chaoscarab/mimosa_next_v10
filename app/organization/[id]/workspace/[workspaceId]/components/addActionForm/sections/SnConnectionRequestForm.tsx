@@ -97,6 +97,7 @@ export default function SnConnectionRequestForm({
   });
   const [isScheduling, setIsScheduling] = useState(false);
   const [isSavingSearch, setIsSavingSearch] = useState(false);
+  const [selectedLoadSearchId, setSelectedLoadSearchId] = useState('');
 
   // Sample results
   const [isFetchingSample, setIsFetchingSample] = useState(false);
@@ -506,6 +507,33 @@ export default function SnConnectionRequestForm({
       {/* ── People Search tab ─────────────────────────────────────────────── */}
       {activeTab === 'peopleSearch' && (
         <div className="space-y-4">
+          {/* Load saved search */}
+          <div>
+            <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
+              Load Saved Search
+            </label>
+            <div className="flex gap-2">
+              <select
+                value={selectedLoadSearchId}
+                onChange={(e) => setSelectedLoadSearchId(e.target.value)}
+                className="flex-1 px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              >
+                <option value="">Select a saved search…</option>
+                {savedSearches.map((s) => (
+                  <option key={s.id} value={s.id}>{s.name}</option>
+                ))}
+              </select>
+              <button
+                type="button"
+                onClick={() => loadSearchForm(selectedLoadSearchId)}
+                disabled={!selectedLoadSearchId}
+                className="px-3 py-2 text-sm font-medium border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-md hover:bg-gray-50 dark:hover:bg-gray-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              >
+                Load
+              </button>
+            </div>
+          </div>
+
           {/* Search name */}
           <div>
             <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
