@@ -9,7 +9,7 @@ export async function POST(req: NextRequest) {
   }
 
   const body = await req.json();
-  const { mediaAccountId, peopleSearchId, connectionMessageId, scheduledDate, isActive, searchType } = body;
+  const { mediaAccountId, peopleSearchId, connectionMessageId, connectionMessageBId, useMessageB, scheduledDate, isActive, searchType } = body;
 
   if (!mediaAccountId || !peopleSearchId || !connectionMessageId) {
     return NextResponse.json(
@@ -42,6 +42,8 @@ export async function POST(req: NextRequest) {
         mediaAccountId,
         peopleSearchId,
         connectionMessageId,
+        connectionMessageBId: connectionMessageBId || null,
+        useMessageB: useMessageB ?? false,
         scheduledDate: scheduledDate ? new Date(scheduledDate) : null,
         isActive: isActive ?? false,
       },

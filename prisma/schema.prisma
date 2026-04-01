@@ -357,18 +357,26 @@ model CPeopleSearchConnectionMessage {
 
 // Join table linking SNPeopleSearch to ConnectionMessage with scheduling info
 model SNPeopleSearchConnectionMessage {
-  id                  String            @id @default(cuid())
-  mediaAccount        MediaAccount      @relation(fields: [mediaAccountId], references: [id], onDelete: Cascade)
-  mediaAccountId      String
-  peopleSearch        SNPeopleSearch    @relation(fields: [peopleSearchId], references: [id], onDelete: Cascade)
-  peopleSearchId      String
-  connectionMessage   ConnectionMessage @relation(fields: [connectionMessageId], references: [id], onDelete: Cascade)
-  connectionMessageId String
-  scheduledDate       DateTime? // null for postponed
-  isActive            Boolean           @default(false)
-  isCompleted         Boolean           @default(false)
-  createdAt           DateTime          @default(now())
-  updatedAt           DateTime          @updatedAt
+  id                   String            @id @default(cuid())
+  mediaAccount         MediaAccount      @relation(fields: [mediaAccountId], references: [id], onDelete: Cascade)
+  mediaAccountId       String
+  peopleSearch         SNPeopleSearch    @relation(fields: [peopleSearchId], references: [id], onDelete: Cascade)
+  peopleSearchId       String
+  connectionMessage    ConnectionMessage @relation(fields: [connectionMessageId], references: [id], onDelete: Cascade)
+  connectionMessageId  String
+  connectionMessageBId String?           // Optional B message for A/B split testing
+  useMessageB          Boolean           @default(false) // Enable A/B testing
+  scheduledDate        DateTime?         // null for postponed
+  isActive             Boolean           @default(false)
+  isCompleted          Boolean           @default(false)
+  sentCount            Int               @default(0)
+  acceptedCount        Int               @default(0)
+  sentCountA           Int               @default(0) // Sent using message A
+  sentCountB           Int               @default(0) // Sent using message B
+  acceptedCountA       Int               @default(0) // Accepted from message A
+  acceptedCountB       Int               @default(0) // Accepted from message B
+  createdAt            DateTime          @default(now())
+  updatedAt            DateTime          @updatedAt
 
   @@map("snpeoplesearch_connectionmessage")
 }
@@ -389,6 +397,9 @@ model Invitation {
   invitedUserId       String
   invitedUserName     String?
   connectionMessageId String?
+  status              String       @default("pending") // "pending" | "accepted"
+  peopleSearchId      String?      // ID of the SNPeopleSearch form used
+  campaignId          String?      // ID of the SNPeopleSearchConnectionMessage campaign
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -398,6 +409,8 @@ model Invitation {
   @@index([mediaAccountId])
   @@index([inviteId])
   @@index([invitedUserId])
+  @@index([status])
+  @@index([campaignId])
 }
 
 model IncidentTracker {
