@@ -155,8 +155,10 @@ export default function AccountCard({
     const { type, data } = event;
 
     const addLog = (message: string, logType: LogEntry['type'] = 'info') => {
+      const serverTs = (event as unknown as Record<string, unknown>)?.timestamp;
+      const ts = typeof serverTs === 'string' ? new Date(serverTs) : new Date();
       setLogEntries((prev) => [
-        { id: `${Date.now()}_${Math.random()}`, message, type: logType, timestamp: new Date() },
+        { id: `${Date.now()}_${Math.random()}`, message, type: logType, timestamp: ts },
         ...prev.slice(0, 99),
       ]);
     };
@@ -196,7 +198,9 @@ export default function AccountCard({
           id: `persisted_${n.id}`,
           message: n.message,
           type: (n.type === 'Error' ? 'error' : 'info') as LogEntry['type'],
-          timestamp: new Date(n.updated_at),
+          timestamp: new Date(
+            n.updated_at.includes('T') ? n.updated_at : n.updated_at.replace(' ', 'T') + 'Z'
+          ),
         }));
         setLogEntries((prev) => [...prev, ...persistedEntries].slice(0, 100));
       }

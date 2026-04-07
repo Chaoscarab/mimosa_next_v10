@@ -8,6 +8,7 @@ interface Organization {
   id: string;
   name: string;
   seatCount: number;
+  seatLimitBypass: boolean;
   seatsPendingNextCycle: number | null;
   billingStatus: string;
   gracePeriodEnd: string | null;
@@ -40,6 +41,7 @@ export default function OrganizationSettingsPage() {
   const [saving, setSaving] = useState(false);
   const [checkoutLoading, setCheckoutLoading] = useState(false);
   const [cancelLoading, setCancelLoading] = useState(false);
+  const [totalMediaAccounts, setTotalMediaAccounts] = useState<number>(0);
   const [notification, setNotification] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
   const [inviteEmail, setInviteEmail] = useState('');
@@ -87,6 +89,13 @@ export default function OrganizationSettingsPage() {
   useEffect(() => {
     fetchOrg();
     fetchMembers();
+    // Fetch total media accounts for seat usage display
+    fetch('/api/organization/status')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.totalMediaAccounts != null) setTotalMediaAccounts(data.totalMediaAccounts);
+      })
+      .catch(() => {});
   }, [fetchOrg, fetchMembers]);
 
   useEffect(() => {
@@ -513,13 +522,30 @@ export default function OrganizationSettingsPage() {
       {role === 'owner' && hasSubscription && (
         <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6 mb-6">
           <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">Seats</h2>
-          <div className="flex items-center gap-4 mb-4">
+          <div className="flex items-center gap-6 mb-4">
             <div>
               <p className="text-3xl font-bold text-gray-900 dark:text-white">{org.seatCount}</p>
               <p className="text-sm text-gray-500 dark:text-gray-400">
                 {org.seatCount === 1 ? 'seat' : 'seats'} on current plan
               </p>
             </div>
+            {!org.seatLimitBypass && (
+              <div>
+                <p className={`text-3xl font-bold ${totalMediaAccounts >= org.seatCount ? 'text-red-600 dark:text-red-400' : 'text-gray-900 dark:text-white'}`}>
+                  {totalMediaAccounts}/{org.seatCount}
+                </p>
+                <p className="text-sm text-gray-500 dark:text-gray-400">
+                  connected accounts used
+                </p>
+              </div>
+            )}
+            {org.seatLimitBypass && (
+              <div>
+                <p className="text-sm text-green-600 dark:text-green-400 font-medium">
+                  Unlimited accounts (custom plan)
+                </p>
+              </div>
+            )}
           </div>
           {org.seatsPendingNextCycle && (
             <p className="text-sm text-blue-600 dark:text-blue-400 mb-4">

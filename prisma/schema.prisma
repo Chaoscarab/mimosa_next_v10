@@ -43,6 +43,7 @@ model Organization {
   stripeSubscriptionId   String?              @unique
   seatCount              Int                  @default(1)
   seatsPendingNextCycle  Int?
+  seatLimitBypass        Boolean              @default(false)
   billingStatus          String               @default("none") // "none" | "active" | "past_due" | "canceled" | "grace_period"
   gracePeriodEnd         DateTime?
   currentPeriodEnd       DateTime?

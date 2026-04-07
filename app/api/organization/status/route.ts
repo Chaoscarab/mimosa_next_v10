@@ -21,6 +21,7 @@ export async function GET() {
           billingStatus: true,
           gracePeriodEnd: true,
           seatCount: true,
+          seatLimitBypass: true,
           currentPeriodEnd: true,
         },
       },
@@ -47,6 +48,13 @@ export async function GET() {
     return NextResponse.json({ hasAccess: false, billingStatus: 'canceled' });
   }
 
+  // Count total media accounts across all workspaces
+  const accountAgg = await prisma.mediaAccount.count({
+    where: {
+      workspace: { organizationId: organization.id },
+    },
+  });
+
   const hasAccess =
     organization.billingStatus === 'active' ||
     organization.billingStatus === 'grace_period' ||
@@ -56,6 +64,8 @@ export async function GET() {
     hasAccess,
     billingStatus: organization.billingStatus,
     seatCount: organization.seatCount,
+    seatLimitBypass: organization.seatLimitBypass,
+    totalMediaAccounts: accountAgg,
     gracePeriodEnd: organization.gracePeriodEnd,
     currentPeriodEnd: organization.currentPeriodEnd,
     role: membership.role,

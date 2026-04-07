@@ -83,6 +83,44 @@ export async function POST(request: NextRequest) {
       'UNKNOWN'
     ).toUpperCase();
 
+    // ── Seat-limit enforcement ─────────────────────────────────────────────
+    // Count total connected media accounts across all workspaces in the org
+    const orgData = await prisma.workspace.findUnique({
+      where: { id: workspaceId },
+      select: {
+        organization: {
+          select: {
+            id: true,
+            seatCount: true,
+            seatLimitBypass: true,
+            workspaces: {
+              select: {
+                _count: { select: { mediaAccounts: true } },
+              },
+            },
+          },
+        },
+      },
+    });
+
+    if (orgData?.organization && !orgData.organization.seatLimitBypass) {
+      const totalAccounts = orgData.organization.workspaces.reduce(
+        (sum, ws) => sum + ws._count.mediaAccounts,
+        0,
+      );
+      if (totalAccounts >= orgData.organization.seatCount) {
+        console.warn('[Unipile Callback] Seat limit reached, rejecting new account', {
+          orgId: orgData.organization.id,
+          totalAccounts,
+          seatCount: orgData.organization.seatCount,
+        });
+        return NextResponse.json(
+          { error: 'Seat limit reached. Upgrade your plan to connect more accounts.' },
+          { status: 403 },
+        );
+      }
+    }
+
     // Check if this account already exists (avoid duplicates)
     const existing = await prisma.mediaAccount.findFirst({
       where: {

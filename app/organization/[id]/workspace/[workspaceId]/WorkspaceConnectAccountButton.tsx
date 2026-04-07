@@ -7,7 +7,9 @@ interface WorkspaceConnectAccountButtonProps {
   className?: string;
   onConnect?: () => void;
   compact?: boolean;
-  workspace: {name: string, id: string}
+  workspace: {name: string, id: string};
+  disabled?: boolean;
+  disabledReason?: string;
 }
 
 const providerConfig = {
@@ -22,14 +24,19 @@ export default function WorkspaceConnectAccountButton({
   className = "",
   onConnect,
   compact = false,
-  workspace
+  workspace,
+  disabled = false,
+  disabledReason,
 }: WorkspaceConnectAccountButtonProps) {
   const [isConnecting, setIsConnecting] = useState(false);
   const selectedWorkspace = workspace
 
   const handleConnect = async () => {
-    if (isConnecting || !selectedWorkspace) {
-      console.log('❌ Cannot connect:', { isConnecting, hasWorkspace: !!selectedWorkspace });
+    if (isConnecting || !selectedWorkspace || disabled) {
+      if (disabled && disabledReason) {
+        alert(disabledReason);
+      }
+      console.log('❌ Cannot connect:', { isConnecting, hasWorkspace: !!selectedWorkspace, disabled });
       return;
     }
     
@@ -87,9 +94,10 @@ export default function WorkspaceConnectAccountButton({
           throw new Error('No auth URL received from server');
         }
       } else {
-        const errorText = await response.text();
-        console.error('❌ Auth API error:', errorText);
-        throw new Error(`Authentication failed: ${response.status} ${errorText}`);
+        const errorData = await response.json().catch(() => ({}));
+        const errorMessage = errorData.error || `Authentication failed: ${response.status}`;
+        console.error('❌ Auth API error:', errorMessage);
+        throw new Error(errorMessage);
       }
     } catch (error) {
       console.error('💥 Error connecting account:', error);

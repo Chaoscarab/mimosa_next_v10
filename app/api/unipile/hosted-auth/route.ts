@@ -60,7 +60,21 @@ export async function POST(request: NextRequest) {
           { users: { some: { id: session.user.id } } }
         ]
       },
-      select: { id: true, organizationId: true }
+      select: {
+        id: true,
+        organizationId: true,
+        organization: {
+          select: {
+            seatCount: true,
+            seatLimitBypass: true,
+            workspaces: {
+              select: {
+                _count: { select: { mediaAccounts: true } },
+              },
+            },
+          },
+        },
+      },
     });
 
     if (!workspaceAccess) {
@@ -68,6 +82,20 @@ export async function POST(request: NextRequest) {
         { error: 'Forbidden: Access to workspace denied' },
         { status: 403 }
       );
+    }
+
+    // ── Seat-limit pre-check (create only, not reconnect) ─────────────────
+    if (type === 'create' && !workspaceAccess.organization.seatLimitBypass) {
+      const totalAccounts = workspaceAccess.organization.workspaces.reduce(
+        (sum: number, ws: { _count: { mediaAccounts: number } }) => sum + ws._count.mediaAccounts,
+        0,
+      );
+      if (totalAccounts >= workspaceAccess.organization.seatCount) {
+        return NextResponse.json(
+          { error: 'Seat limit reached. Upgrade your plan to connect more accounts.' },
+          { status: 403 }
+        );
+      }
     }
 
     // Set expiration to 1 hour from now
