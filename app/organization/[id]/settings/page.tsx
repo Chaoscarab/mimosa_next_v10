@@ -56,7 +56,7 @@ export default function OrganizationSettingsPage() {
   const [linkCustId, setLinkCustId] = useState('');
   const [linking, setLinking] = useState(false);
 
-  const [seatPreview, setSeatPreview] = useState<{ currentSeats: number; newSeats: number; amountDue: number; formattedAmount: string } | null>(null);
+  const [seatPreview, setSeatPreview] = useState<{ currentSeats: number; newSeats: number; amountDue: number; formattedAmount: string; isCredit?: boolean } | null>(null);
   const [previewLoading, setPreviewLoading] = useState(false);
 
   const checkoutResult = searchParams.get('checkout');
@@ -773,8 +773,12 @@ export default function OrganizationSettingsPage() {
               </div>
               <hr className="border-gray-200 dark:border-gray-700" />
               <div className="flex justify-between text-sm">
-                <span className="text-gray-600 dark:text-gray-400">Prorated charge due now</span>
-                <span className="font-semibold text-gray-900 dark:text-white">{seatPreview.formattedAmount}</span>
+                <span className="text-gray-600 dark:text-gray-400">
+                  {seatPreview.isCredit ? 'Credit applied to account' : 'Prorated charge due now'}
+                </span>
+                <span className={`font-semibold ${seatPreview.isCredit ? 'text-green-600 dark:text-green-400' : 'text-gray-900 dark:text-white'}`}>
+                  {seatPreview.isCredit ? '-' : ''}{seatPreview.formattedAmount}
+                </span>
               </div>
             </div>
             <div className="flex gap-3 justify-end">

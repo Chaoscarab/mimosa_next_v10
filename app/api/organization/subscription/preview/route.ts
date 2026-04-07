@@ -44,7 +44,8 @@ export async function GET(req: Request) {
     return NextResponse.json({ error: 'Subscription item not found' }, { status: 400 });
   }
 
-  // Use Stripe's create preview to get exact prorated amount
+  // Use Stripe's create preview to get the prorated amount
+  // Use 'create_prorations' so proration line items appear on the previewed invoice
   const upcomingInvoice = await getStripe().invoices.createPreview({
     customer: subscription.customer as string,
     subscription: subscriptionId,
@@ -55,20 +56,24 @@ export async function GET(req: Request) {
           quantity: seats,
         },
       ],
-      proration_behavior: 'always_invoice',
+      proration_behavior: 'create_prorations',
     },
   });
 
-  // amount_due is in cents
-  const amountDue = upcomingInvoice.amount_due;
+  // Sum only the proration line items to get the actual prorated charge
+  const prorationAmount = upcomingInvoice.lines.data
+    .filter((line) => line.proration)
+    .reduce((sum, line) => sum + line.amount, 0);
+
   const currency = upcomingInvoice.currency;
   const currentSeats = subscriptionItem.quantity || organization.seatCount;
 
   return NextResponse.json({
     currentSeats,
     newSeats: seats,
-    amountDue,
+    amountDue: prorationAmount,
     currency,
-    formattedAmount: `$${(amountDue / 100).toFixed(2)}`,
+    formattedAmount: `$${(Math.abs(prorationAmount) / 100).toFixed(2)}`,
+    isCredit: prorationAmount < 0,
   });
 }

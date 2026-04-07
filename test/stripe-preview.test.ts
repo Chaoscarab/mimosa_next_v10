@@ -64,8 +64,13 @@ describe('GET /api/organization/subscription/preview', () => {
       customer: 'cus_test123',
     });
     mockStripe.invoices.createPreview.mockResolvedValue({
-      amount_due: 14000,
       currency: 'usd',
+      lines: {
+        data: [
+          { amount: 14000, proration: true },
+          { amount: 7000, proration: false },
+        ],
+      },
     });
 
     const { status, body } = await parseResponse(
@@ -77,6 +82,7 @@ describe('GET /api/organization/subscription/preview', () => {
     expect(body.newSeats).toBe(10);
     expect(body.amountDue).toBe(14000);
     expect(body.formattedAmount).toBe('$140.00');
+    expect(body.isCredit).toBe(false);
 
     expect(mockStripe.invoices.createPreview).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -94,8 +100,14 @@ describe('GET /api/organization/subscription/preview', () => {
       customer: 'cus_test123',
     });
     mockStripe.invoices.createPreview.mockResolvedValue({
-      amount_due: 0,
       currency: 'usd',
+      lines: {
+        data: [
+          { amount: -3500, proration: true },
+          { amount: 2000, proration: true },
+          { amount: 7000, proration: false },
+        ],
+      },
     });
 
     const { status, body } = await parseResponse(
@@ -104,7 +116,8 @@ describe('GET /api/organization/subscription/preview', () => {
 
     expect(status).toBe(200);
     expect(body.newSeats).toBe(2);
-    expect(body.amountDue).toBe(0);
-    expect(body.formattedAmount).toBe('$0.00');
+    expect(body.amountDue).toBe(-1500);
+    expect(body.formattedAmount).toBe('$15.00');
+    expect(body.isCredit).toBe(true);
   });
 });
