@@ -154,6 +154,12 @@
       "namedRegex": "^/api/organization/subscription(?:/)?$"
     },
     {
+      "page": "/api/organization/subscription/preview",
+      "regex": "^/api/organization/subscription/preview(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/organization/subscription/preview(?:/)?$"
+    },
+    {
       "page": "/api/post-engagement-searches",
       "regex": "^/api/post\\-engagement\\-searches(?:/)?$",
       "routeKeys": {},

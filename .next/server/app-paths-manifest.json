@@ -10,6 +10,7 @@
   "/api/organization/members/route": "app/api/organization/members/route.js",
   "/api/organization/route": "app/api/organization/route.js",
   "/api/organization/status/route": "app/api/organization/status/route.js",
+  "/api/organization/subscription/preview/route": "app/api/organization/subscription/preview/route.js",
   "/api/organization/subscription/route": "app/api/organization/subscription/route.js",
   "/api/post-engagement-searches/[id]/route": "app/api/post-engagement-searches/[id]/route.js",
   "/api/post-engagement-searches/route": "app/api/post-engagement-searches/route.js",

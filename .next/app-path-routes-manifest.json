@@ -10,6 +10,7 @@
   "/api/organization/members/route": "/api/organization/members",
   "/api/organization/route": "/api/organization",
   "/api/organization/status/route": "/api/organization/status",
+  "/api/organization/subscription/preview/route": "/api/organization/subscription/preview",
   "/api/organization/subscription/route": "/api/organization/subscription",
   "/api/post-engagement-searches/[id]/route": "/api/post-engagement-searches/[id]",
   "/api/post-engagement-searches/route": "/api/post-engagement-searches",
