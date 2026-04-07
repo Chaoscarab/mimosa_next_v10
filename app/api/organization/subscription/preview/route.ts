@@ -62,7 +62,10 @@ export async function GET(req: Request) {
 
   // Sum only the proration line items to get the actual prorated charge
   const prorationAmount = upcomingInvoice.lines.data
-    .filter((line) => line.proration)
+    .filter((line) =>
+      line.parent?.subscription_item_details?.proration ||
+      line.parent?.invoice_item_details?.proration
+    )
     .reduce((sum, line) => sum + line.amount, 0);
 
   const currency = upcomingInvoice.currency;

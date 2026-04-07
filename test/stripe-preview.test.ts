@@ -67,8 +67,8 @@ describe('GET /api/organization/subscription/preview', () => {
       currency: 'usd',
       lines: {
         data: [
-          { amount: 14000, proration: true },
-          { amount: 7000, proration: false },
+          { amount: 14000, parent: { subscription_item_details: { proration: true }, invoice_item_details: null } },
+          { amount: 7000, parent: { subscription_item_details: { proration: false }, invoice_item_details: null } },
         ],
       },
     });
@@ -103,9 +103,9 @@ describe('GET /api/organization/subscription/preview', () => {
       currency: 'usd',
       lines: {
         data: [
-          { amount: -3500, proration: true },
-          { amount: 2000, proration: true },
-          { amount: 7000, proration: false },
+          { amount: -3500, parent: { subscription_item_details: { proration: true }, invoice_item_details: null } },
+          { amount: 2000, parent: { subscription_item_details: { proration: true }, invoice_item_details: null } },
+          { amount: 7000, parent: { subscription_item_details: { proration: false }, invoice_item_details: null } },
         ],
       },
     });
