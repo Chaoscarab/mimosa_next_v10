@@ -75,14 +75,14 @@
   },
   {
     "route": "/organization/create",
-    "firstLoadUncompressedJsBytes": 610591,
+    "firstLoadUncompressedJsBytes": 611677,
     "firstLoadChunkPaths": [
       ".next\\static\\chunks\\0-v1j1qcq~cr4.js",
       ".next\\static\\chunks\\0deyupzlzf_kv.js",
       ".next\\static\\chunks\\00ftxfr2w21it.js",
       ".next\\static\\chunks\\0dwkdzh59ex4a.js",
       ".next\\static\\chunks\\06ew8337fii92.js",
-      ".next\\static\\chunks\\02.31pn9ptme2.js",
+      ".next\\static\\chunks\\13~f7tuydg_p1.js",
       ".next\\static\\chunks\\16fce0~0kfr7_.js",
       ".next\\static\\chunks\\07d_50f6no27p.js",
       ".next\\static\\chunks\\0pqt~8bl3ukh4.js",
