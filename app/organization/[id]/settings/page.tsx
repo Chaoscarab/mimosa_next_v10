@@ -76,7 +76,7 @@ export default function OrganizationSettingsPage() {
 
   const fetchMembers = useCallback(async () => {
     try {
-      const res = await fetch('/api/organization/members');
+      const res = await fetch(`/api/organization/members?organizationId=${organizationId}`);
       if (res.ok) {
         const data = await res.json();
         setMembers(data.members || []);
@@ -84,7 +84,7 @@ export default function OrganizationSettingsPage() {
     } catch {
       // silently fail
     }
-  }, []);
+  }, [organizationId]);
 
   useEffect(() => {
     fetchOrg();
@@ -101,11 +101,28 @@ export default function OrganizationSettingsPage() {
   useEffect(() => {
     if (checkoutResult === 'success') {
       setNotification({ type: 'success', message: 'Subscription created successfully!' });
-      fetchOrg();
+      // Poll for subscription data — webhook may not have fired yet
+      let attempts = 0;
+      const poll = setInterval(async () => {
+        attempts++;
+        try {
+          const res = await fetch(`/api/organization?id=${organizationId}`);
+          if (res.ok) {
+            const data = await res.json();
+            if (data.organization?.stripeSubscriptionId) {
+              setOrg(data.organization);
+              if (data.role) setRole(data.role);
+              clearInterval(poll);
+            }
+          }
+        } catch { /* ignore */ }
+        if (attempts >= 10) clearInterval(poll);
+      }, 2000);
+      return () => clearInterval(poll);
     } else if (checkoutResult === 'canceled') {
       setNotification({ type: 'error', message: 'Checkout was canceled.' });
     }
-  }, [checkoutResult, fetchOrg]);
+  }, [checkoutResult, organizationId]);
 
   const handleCheckout = async () => {
     setCheckoutLoading(true);

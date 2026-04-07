@@ -201,6 +201,46 @@ describe('POST /api/stripe/webhook', () => {
     });
   });
 
+  // ---- customer.subscription.created ----
+  describe('customer.subscription.created', () => {
+    it('links subscription to org via metadata.organizationId', async () => {
+      const sub = {
+        ...mockStripeSubscription({ id: 'sub_new456' }),
+        metadata: { organizationId: 'org-1' },
+        customer: 'cus_test123',
+      };
+
+      mockStripe.webhooks.constructEvent.mockReturnValue(buildEvent('customer.subscription.created', sub));
+      mockPrisma.organization.update.mockResolvedValue({});
+
+      await POST(buildWebhookRequest('{}'));
+
+      expect(mockPrisma.organization.update).toHaveBeenCalledWith({
+        where: { id: 'org-1' },
+        data: {
+          stripeSubscriptionId: 'sub_new456',
+          stripeCustomerId: 'cus_test123',
+          billingStatus: 'active',
+          seatCount: 5,
+          seatsPendingNextCycle: null,
+        },
+      });
+    });
+
+    it('skips when no organizationId in metadata', async () => {
+      const sub = {
+        ...mockStripeSubscription(),
+        metadata: {},
+        customer: 'cus_test123',
+      };
+
+      mockStripe.webhooks.constructEvent.mockReturnValue(buildEvent('customer.subscription.created', sub));
+
+      await POST(buildWebhookRequest('{}'));
+      expect(mockPrisma.organization.update).not.toHaveBeenCalled();
+    });
+  });
+
   // ---- checkout.session.completed ----
   describe('checkout.session.completed', () => {
     it('links subscription to organization after checkout', async () => {

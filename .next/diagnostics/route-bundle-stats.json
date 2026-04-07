@@ -39,14 +39,14 @@
   },
   {
     "route": "/organization/[id]/settings",
-    "firstLoadUncompressedJsBytes": 632937,
+    "firstLoadUncompressedJsBytes": 633231,
     "firstLoadChunkPaths": [
       ".next\\static\\chunks\\0-v1j1qcq~cr4.js",
       ".next\\static\\chunks\\0deyupzlzf_kv.js",
       ".next\\static\\chunks\\00ftxfr2w21it.js",
       ".next\\static\\chunks\\0dwkdzh59ex4a.js",
       ".next\\static\\chunks\\06ew8337fii92.js",
-      ".next\\static\\chunks\\0w1.xzcgz3~u..js",
+      ".next\\static\\chunks\\10__crsku.bku.js",
       ".next\\static\\chunks\\16fce0~0kfr7_.js",
       ".next\\static\\chunks\\07d_50f6no27p.js",
       ".next\\static\\chunks\\0pqt~8bl3ukh4.js",

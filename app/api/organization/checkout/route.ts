@@ -61,7 +61,7 @@ export async function POST(req: Request) {
         quantity: seatCount,
       },
     ],
-    success_url: `${baseUrl}/organization/${organization.id}?checkout=success`,
+    success_url: `${baseUrl}/organization/${organization.id}/settings?checkout=success`,
     cancel_url: `${baseUrl}/organization/${organization.id}/settings?checkout=canceled`,
     subscription_data: {
       metadata: { organizationId: organization.id },

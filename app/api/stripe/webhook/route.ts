@@ -113,6 +113,33 @@ export async function POST(req: NextRequest) {
       break;
     }
 
+    // New subscription created — link to organization via metadata
+    case 'customer.subscription.created': {
+      const subscription = event.data.object as Stripe.Subscription;
+      const organizationId = subscription.metadata?.organizationId;
+      if (!organizationId) break;
+
+      const seatItem = subscription.items.data.find(
+        (item) => item.price.id === SEAT_PRICE_ID
+      );
+
+      const customerId = typeof subscription.customer === 'string'
+        ? subscription.customer
+        : subscription.customer?.id;
+
+      await prisma.organization.update({
+        where: { id: organizationId },
+        data: {
+          stripeSubscriptionId: subscription.id,
+          ...(customerId ? { stripeCustomerId: customerId } : {}),
+          billingStatus: 'active',
+          seatCount: seatItem?.quantity ?? 1,
+          seatsPendingNextCycle: null,
+        },
+      });
+      break;
+    }
+
     // Subscription deleted — end service
     case 'customer.subscription.deleted': {
       const subscription = event.data.object as Stripe.Subscription;
