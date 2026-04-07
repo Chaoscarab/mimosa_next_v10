@@ -56,6 +56,9 @@ export default function OrganizationSettingsPage() {
   const [linkCustId, setLinkCustId] = useState('');
   const [linking, setLinking] = useState(false);
 
+  const [seatPreview, setSeatPreview] = useState<{ currentSeats: number; newSeats: number; amountDue: number; formattedAmount: string } | null>(null);
+  const [previewLoading, setPreviewLoading] = useState(false);
+
   const checkoutResult = searchParams.get('checkout');
   const isOwnerOrAdmin = role === 'owner' || role === 'admin';
 
@@ -147,6 +150,25 @@ export default function OrganizationSettingsPage() {
 
   const handleUpdateSeats = async () => {
     if (editSeats === null || !org) return;
+    setPreviewLoading(true);
+    setNotification(null);
+    try {
+      const res = await fetch(`/api/organization/subscription/preview?seats=${editSeats}&organizationId=${organizationId}`);
+      const data = await res.json();
+      if (res.ok) {
+        setSeatPreview(data);
+      } else {
+        setNotification({ type: 'error', message: data.error || 'Failed to get charge preview.' });
+      }
+    } catch {
+      setNotification({ type: 'error', message: 'Something went wrong.' });
+    } finally {
+      setPreviewLoading(false);
+    }
+  };
+
+  const handleConfirmSeatUpdate = async () => {
+    if (editSeats === null || !org) return;
     setSaving(true);
     setNotification(null);
     try {
@@ -159,6 +181,7 @@ export default function OrganizationSettingsPage() {
       if (res.ok) {
         setOrg(data.organization);
         setEditSeats(null);
+        setSeatPreview(null);
         setNotification({ type: 'success', message: 'Seat count updated on subscription.' });
       } else {
         setNotification({ type: 'error', message: data.error || 'Failed to update seats.' });
@@ -584,13 +607,13 @@ export default function OrganizationSettingsPage() {
               />
               <button
                 onClick={handleUpdateSeats}
-                disabled={saving || editSeats === org.seatCount}
+                disabled={previewLoading || saving || editSeats === org.seatCount}
                 className="px-4 py-1.5 text-sm font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
               >
-                {saving ? 'Saving...' : 'Save'}
+                {previewLoading ? 'Checking...' : 'Save'}
               </button>
               <button
-                onClick={() => setEditSeats(null)}
+                onClick={() => { setEditSeats(null); setSeatPreview(null); }}
                 className="px-4 py-1.5 text-sm font-medium text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-700 rounded-md hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
               >
                 Cancel
@@ -732,6 +755,44 @@ export default function OrganizationSettingsPage() {
           >
             Delete Organization
           </button>
+        </div>
+      )}
+
+      {seatPreview && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+          <div className="bg-white dark:bg-gray-800 rounded-lg shadow-xl border border-gray-200 dark:border-gray-700 p-6 max-w-md w-full mx-4">
+            <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">Confirm Seat Change</h3>
+            <div className="space-y-3 mb-6">
+              <div className="flex justify-between text-sm">
+                <span className="text-gray-600 dark:text-gray-400">Current seats</span>
+                <span className="font-medium text-gray-900 dark:text-white">{seatPreview.currentSeats}</span>
+              </div>
+              <div className="flex justify-between text-sm">
+                <span className="text-gray-600 dark:text-gray-400">New seats</span>
+                <span className="font-medium text-gray-900 dark:text-white">{seatPreview.newSeats}</span>
+              </div>
+              <hr className="border-gray-200 dark:border-gray-700" />
+              <div className="flex justify-between text-sm">
+                <span className="text-gray-600 dark:text-gray-400">Prorated charge due now</span>
+                <span className="font-semibold text-gray-900 dark:text-white">{seatPreview.formattedAmount}</span>
+              </div>
+            </div>
+            <div className="flex gap-3 justify-end">
+              <button
+                onClick={() => setSeatPreview(null)}
+                className="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-700 rounded-md hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleConfirmSeatUpdate}
+                disabled={saving}
+                className="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              >
+                {saving ? 'Updating...' : 'Confirm & Pay'}
+              </button>
+            </div>
+          </div>
         </div>
       )}
 

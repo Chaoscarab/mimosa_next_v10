@@ -66,7 +66,7 @@ describe('POST /api/organization/subscription (update seats)', () => {
     expect(body.error).toBe('No active subscription');
   });
 
-  it('updates subscription with proration_behavior none', async () => {
+  it('updates subscription with proration_behavior always_invoice', async () => {
     mockAuth.mockResolvedValue(mockSession());
     const org = mockOrganization();
     mockPrisma.organizationMember.findFirst.mockResolvedValue(mockMembership({ organization: org }));
@@ -83,13 +83,13 @@ describe('POST /api/organization/subscription (update seats)', () => {
     expect(mockStripe.subscriptions.update).toHaveBeenCalledWith(
       'sub_test123',
       expect.objectContaining({
-        proration_behavior: 'none',
+        proration_behavior: 'always_invoice',
         items: [{ id: 'si_item1', quantity: 8 }],
       })
     );
   });
 
-  it('sets seatsPendingNextCycle when seats differ from current', async () => {
+  it('sets seatsPendingNextCycle to null for immediate seat changes', async () => {
     mockAuth.mockResolvedValue(mockSession());
     const org = mockOrganization({ seatCount: 5 });
     mockPrisma.organizationMember.findFirst.mockResolvedValue(mockMembership({ organization: org }));
@@ -101,7 +101,7 @@ describe('POST /api/organization/subscription (update seats)', () => {
 
     expect(mockPrisma.organization.update).toHaveBeenCalledWith({
       where: { id: 'org-1' },
-      data: { seatsPendingNextCycle: 10, seatCount: 10 },
+      data: { seatsPendingNextCycle: null, seatCount: 10 },
     });
   });
 

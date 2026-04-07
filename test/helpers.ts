@@ -34,6 +34,9 @@ export function createMockStripe() {
         create: jest.fn(),
       },
     },
+    invoices: {
+      createPreview: jest.fn(),
+    },
   };
 }
 
