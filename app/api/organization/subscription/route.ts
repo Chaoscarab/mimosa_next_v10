@@ -52,14 +52,14 @@ export async function POST(req: Request) {
         quantity: seats,
       },
     ],
-    proration_behavior: 'none',
+    proration_behavior: 'always_invoice',
   });
 
   // Update the organization record
   const updated = await prisma.organization.update({
     where: { id: organization.id },
     data: {
-      seatsPendingNextCycle: seats !== organization.seatCount ? seats : null,
+      seatsPendingNextCycle: null,
       seatCount: seats,
     },
   });
