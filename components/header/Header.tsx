@@ -1,7 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import ProfileDropdown from "./components/ProfileDropdown";
-import ThemeToggle from "./components/ThemeToggle";
 import { WorkspaceSummary } from '@/global_actions/database/workspaceCRUD';
 
 interface User {
@@ -48,7 +47,6 @@ export default function Header({
             </Link>
           </div>
           <div className="flex items-center space-x-2 sm:space-x-4">
-            <ThemeToggle />
             <Link
               href="/auth/signin"
               className="text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white transition-colors px-2 py-2 text-xs sm:text-sm font-medium sm:px-3"
@@ -89,7 +87,6 @@ export default function Header({
           
           {isAuthenticated ? (
             <div className="flex items-center space-x-2 sm:space-x-4">
-              <ThemeToggle />
               <div className="hidden sm:block text-xs sm:text-sm text-gray-700 dark:text-gray-300 truncate max-w-32 sm:max-w-none">
                 Welcome, {user.first_name || user.email}
               </div>
@@ -97,7 +94,6 @@ export default function Header({
             </div>
           ) : (
             <div className="flex items-center space-x-2 sm:space-x-4">
-              <ThemeToggle />
               <Link
                 href="/auth/signin"
                 className="text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white transition-colors px-2 py-2 text-xs sm:text-sm font-medium sm:px-3"
