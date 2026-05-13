@@ -168,6 +168,8 @@ model MediaAccount {
   testAction                     TestAction[]
   cPeopleSearchConnectionMessage CPeopleSearchConnectionMessage[]
   snPeopleSearchConnectionMessage SNPeopleSearchConnectionMessage[]
+  cPeopleSearchLLMOutreach       CPeopleSearchLLMOutreach[]
+  snPeopleSearchLLMOutreach      SNPeopleSearchLLMOutreach[]
   invitations                    Invitation[]
   cursors                        Cursor[]
   invitesSentSynced              Boolean                          @default(false)
@@ -277,6 +279,21 @@ model Notification {
   @@map("notifications")
 }
 
+model LLMOutreach {
+  id                 String   @id @default(cuid())
+  workerId           String
+  businessName       String
+  text               String   @db.Text
+  businessProviderId String?  @map("business_provider_id")
+  outreachDone       Boolean  @default(false)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@index([workerId])
+  @@index([outreachDone])
+  @@map("llm_outreach")
+}
+
 model TestAction {
   id             Int          @id @default(autoincrement())
   mediaAccount   MediaAccount @relation(fields: [mediaAccountId], references: [id], onDelete: Cascade)
@@ -316,6 +333,7 @@ model CPeopleSearch {
   cursor              String?
   formState           String? // "active", "idle"
   connectionMessages  CPeopleSearchConnectionMessage[]
+  llmOutreachCampaigns CPeopleSearchLLMOutreach[]
 
   @@unique([name, mediaAccountId]) // Unique name per media account
   @@map("cpeoplesearch")
@@ -474,9 +492,44 @@ model SNPeopleSearch {
   cursor                       String?
   formState                    String? // "active", "idle"
   connectionMessages           SNPeopleSearchConnectionMessage[]
+  llmOutreachCampaigns         SNPeopleSearchLLMOutreach[]
 
   @@unique([name, mediaAccountId]) // Unique name per media account
   @@map("snpeoplesearch")
+}
+
+model CPeopleSearchLLMOutreach {
+  id             String        @id @default(cuid())
+  mediaAccount   MediaAccount  @relation(fields: [mediaAccountId], references: [id], onDelete: Cascade)
+  mediaAccountId String
+  peopleSearch   CPeopleSearch @relation(fields: [peopleSearchId], references: [id], onDelete: Cascade)
+  peopleSearchId String
+  scheduledDate  DateTime?
+  isActive       Boolean       @default(false)
+  isCompleted    Boolean       @default(false)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  @@index([mediaAccountId])
+  @@index([peopleSearchId])
+  @@map("cpeoplesearch_llmoutreach")
+}
+
+model SNPeopleSearchLLMOutreach {
+  id             String         @id @default(cuid())
+  mediaAccount   MediaAccount   @relation(fields: [mediaAccountId], references: [id], onDelete: Cascade)
+  mediaAccountId String
+  peopleSearch   SNPeopleSearch @relation(fields: [peopleSearchId], references: [id], onDelete: Cascade)
+  peopleSearchId String
+  scheduledDate  DateTime?
+  isActive       Boolean        @default(false)
+  isCompleted    Boolean        @default(false)
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  @@index([mediaAccountId])
+  @@index([peopleSearchId])
+  @@map("snpeoplesearch_llmoutreach")
 }
 
 model PostEngagementSearch {

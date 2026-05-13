@@ -83,8 +83,10 @@ interface ProcessesPanelProps {
 
 const taskTypeLabels: Record<string, string> = {
   LINKEDIN_INVITE_CLASSIC: 'Classic Invites',
+  LINKEDIN_INVITE_CLASSIC_LLM: 'Classic LLM Outreach',
   LINKEDIN_INVITE_SALES_NAVIGATOR: 'SN Invites',
   LINKEDIN_SALES_NAVIGATOR_MESSAGE: 'SN Messages',
+  LINKEDIN_SALES_NAVIGATOR_MESSAGE_LLM: 'SN LLM Outreach',
   LINKEDIN_CREATE_POST: 'Create Post',
   LINKEDIN_GET_SEARCH_PARAMS: 'LinkedIn Search',
   LINKEDIN_SALES_NAVIGATOR_SEARCH: 'SN Search',

@@ -9,6 +9,7 @@ import PostForm from './sections/PostForm';
 import TestActionForm from './sections/TestActionForm';
 import InviteTestForm from './sections/InviteTestForm';
 import SnConnectionRequestForm from './sections/SnConnectionRequestForm';
+import ClassicConnectionRequestForm from './sections/ClassicConnectionRequestForm';
 import PostEngagementForm from './sections/PostEngagementForm';
 import TestCommentGenerationForm from './sections/TestCommentGenerationForm';
 
@@ -252,8 +253,37 @@ export default function AddActionForm({
               <SnConnectionRequestForm
                 mediaAccountId={accountId}
                 workspaceId={workspaceId}
+                llmMode={false}
                 onScheduled={() => {
                   onSubmit({ type: 'success', message: 'SN connection request campaign scheduled!', data: null });
+                  resetForm();
+                  onClose();
+                }}
+              />
+            )}
+
+            {/* Section: SN LLM Outreach */}
+            {actionType === 'snllmconnection' && (
+              <SnConnectionRequestForm
+                mediaAccountId={accountId}
+                workspaceId={workspaceId}
+                llmMode={true}
+                onScheduled={() => {
+                  onSubmit({ type: 'success', message: 'SN LLM outreach campaign scheduled!', data: null });
+                  resetForm();
+                  onClose();
+                }}
+              />
+            )}
+
+            {/* Section: Classic LLM Outreach */}
+            {actionType === 'classicllmconnection' && (
+              <ClassicConnectionRequestForm
+                mediaAccountId={accountId}
+                workspaceId={workspaceId}
+                llmMode={true}
+                onScheduled={() => {
+                  onSubmit({ type: 'success', message: 'Classic LLM outreach campaign scheduled!', data: null });
                   resetForm();
                   onClose();
                 }}
@@ -300,7 +330,7 @@ export default function AddActionForm({
               </button>
 
               {/* InviteTest, SnConnection, PostEngagement, and TestComment manage their own submit — hide the shared button */}
-              {actionType !== 'invitetest' && actionType !== 'snconnection' && actionType !== 'postengagement' && actionType !== 'testcomment' && (
+              {actionType !== 'invitetest' && actionType !== 'snconnection' && actionType !== 'snllmconnection' && actionType !== 'classicllmconnection' && actionType !== 'postengagement' && actionType !== 'testcomment' && (
                 <button
                   type="submit"
                   disabled={submitting || postSubmitDisabled}

@@ -59,6 +59,7 @@ interface SampleResult {
 interface SnConnectionRequestFormProps {
   mediaAccountId: string;
   workspaceId: string;
+  llmMode?: boolean;
   /** Called on successful action schedule */
   onScheduled?: () => void;
 }
@@ -73,6 +74,7 @@ const EMPTY_SEARCH: Record<string, unknown> = {
 export default function SnConnectionRequestForm({
   mediaAccountId,
   workspaceId,
+  llmMode = false,
   onScheduled,
 }: SnConnectionRequestFormProps) {
   const { data: session } = useSession();
@@ -130,9 +132,11 @@ export default function SnConnectionRequestForm({
   }, [mediaAccountId]);
 
   useEffect(() => {
-    loadSavedMessages();
+    if (!llmMode) {
+      loadSavedMessages();
+    }
     loadSavedSearches();
-  }, [loadSavedMessages, loadSavedSearches]);
+  }, [loadSavedMessages, loadSavedSearches, llmMode]);
 
   // ── Socket listener — v10 worker:event contract ──────────────────────────
   useEffect(() => {
@@ -349,21 +353,27 @@ export default function SnConnectionRequestForm({
 
   // ── Schedule action ──────────────────────────────────────────────────────
   const scheduleAction = async () => {
-    if (!scheduleForm.selectedDate || !scheduleForm.selectedMessageId || !scheduleForm.selectedPeopleSearchId) return;
+    if (!scheduleForm.selectedDate || !scheduleForm.selectedPeopleSearchId) return;
+    if (!llmMode && !scheduleForm.selectedMessageId) return;
+
     setIsScheduling(true);
     try {
-      const res = await fetch('/api/connection-requests', {
+      const res = await fetch(llmMode ? '/api/llm-connection-requests' : '/api/connection-requests', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           mediaAccountId,
           peopleSearchId: scheduleForm.selectedPeopleSearchId,
-          connectionMessageId: scheduleForm.selectedMessageId,
-          connectionMessageBId: scheduleForm.useMessageB && scheduleForm.selectedMessageBId ? scheduleForm.selectedMessageBId : null,
-          useMessageB: scheduleForm.useMessageB && !!scheduleForm.selectedMessageBId,
           scheduledDate: new Date(scheduleForm.selectedDate).toISOString(),
           isActive: true,
           searchType: 'sn',
+          ...(llmMode
+            ? {}
+            : {
+                connectionMessageId: scheduleForm.selectedMessageId,
+                connectionMessageBId: scheduleForm.useMessageB && scheduleForm.selectedMessageBId ? scheduleForm.selectedMessageBId : null,
+                useMessageB: scheduleForm.useMessageB && !!scheduleForm.selectedMessageBId,
+              }),
         }),
       });
       if (res.ok) {
@@ -385,7 +395,7 @@ export default function SnConnectionRequestForm({
     <div className="text-sm">
       {/* Tab bar */}
       <div className="flex border-b border-gray-200 dark:border-gray-600 mb-4">
-        {(['schedule', 'message', 'peopleSearch'] as ActiveTab[]).map((tab) => (
+        {((llmMode ? ['schedule', 'peopleSearch'] : ['schedule', 'message', 'peopleSearch']) as ActiveTab[]).map((tab) => (
           <button
             key={tab}
             type="button"
@@ -424,54 +434,58 @@ export default function SnConnectionRequestForm({
             </select>
           </div>
 
-          {/* Message picker */}
-          <div>
-            <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
-              Connection Message (A) <span className="text-red-500">*</span>
-            </label>
-            <select
-              value={scheduleForm.selectedMessageId}
-              onChange={(e) => setScheduleForm((p) => ({ ...p, selectedMessageId: e.target.value }))}
-              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-            >
-              <option value="">Select a message template…</option>
-              {savedMessages.map((m) => (
-                <option key={m.id} value={m.id}>{m.name} ({m.wordCount} words)</option>
-              ))}
-            </select>
-          </div>
+          {!llmMode && (
+            <>
+              {/* Message picker */}
+              <div>
+                <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
+                  Connection Message (A) <span className="text-red-500">*</span>
+                </label>
+                <select
+                  value={scheduleForm.selectedMessageId}
+                  onChange={(e) => setScheduleForm((p) => ({ ...p, selectedMessageId: e.target.value }))}
+                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                >
+                  <option value="">Select a message template…</option>
+                  {savedMessages.map((m) => (
+                    <option key={m.id} value={m.id}>{m.name} ({m.wordCount} words)</option>
+                  ))}
+                </select>
+              </div>
 
-          {/* A/B Toggle */}
-          <div className="flex items-center gap-2">
-            <label className="relative inline-flex items-center cursor-pointer">
-              <input
-                type="checkbox"
-                checked={scheduleForm.useMessageB}
-                onChange={(e) => setScheduleForm((p) => ({ ...p, useMessageB: e.target.checked, selectedMessageBId: e.target.checked ? p.selectedMessageBId : '' }))}
-                className="sr-only peer"
-              />
-              <div className="w-9 h-5 bg-gray-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-blue-300 dark:peer-focus:ring-blue-800 rounded-full peer dark:bg-gray-600 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all dark:after:border-gray-500 peer-checked:bg-blue-600" />
-            </label>
-            <span className="text-xs font-medium text-gray-700 dark:text-gray-300">Enable A/B Split Testing</span>
-          </div>
+              {/* A/B Toggle */}
+              <div className="flex items-center gap-2">
+                <label className="relative inline-flex items-center cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={scheduleForm.useMessageB}
+                    onChange={(e) => setScheduleForm((p) => ({ ...p, useMessageB: e.target.checked, selectedMessageBId: e.target.checked ? p.selectedMessageBId : '' }))}
+                    className="sr-only peer"
+                  />
+                  <div className="w-9 h-5 bg-gray-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-blue-300 dark:peer-focus:ring-blue-800 rounded-full peer dark:bg-gray-600 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all dark:after:border-gray-500 peer-checked:bg-blue-600" />
+                </label>
+                <span className="text-xs font-medium text-gray-700 dark:text-gray-300">Enable A/B Split Testing</span>
+              </div>
 
-          {/* Message B picker (only shown when A/B is enabled) */}
-          {scheduleForm.useMessageB && (
-            <div>
-              <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
-                Connection Message (B) <span className="text-red-500">*</span>
-              </label>
-              <select
-                value={scheduleForm.selectedMessageBId}
-                onChange={(e) => setScheduleForm((p) => ({ ...p, selectedMessageBId: e.target.value }))}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-              >
-                <option value="">Select a message template (B)…</option>
-                {savedMessages.filter((m) => m.id !== scheduleForm.selectedMessageId).map((m) => (
-                  <option key={m.id} value={m.id}>{m.name} ({m.wordCount} words)</option>
-                ))}
-              </select>
-            </div>
+              {/* Message B picker (only shown when A/B is enabled) */}
+              {scheduleForm.useMessageB && (
+                <div>
+                  <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
+                    Connection Message (B) <span className="text-red-500">*</span>
+                  </label>
+                  <select
+                    value={scheduleForm.selectedMessageBId}
+                    onChange={(e) => setScheduleForm((p) => ({ ...p, selectedMessageBId: e.target.value }))}
+                    className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  >
+                    <option value="">Select a message template (B)…</option>
+                    {savedMessages.filter((m) => m.id !== scheduleForm.selectedMessageId).map((m) => (
+                      <option key={m.id} value={m.id}>{m.name} ({m.wordCount} words)</option>
+                    ))}
+                  </select>
+                </div>
+              )}
+            </>
           )}
 
           {/* Date */}
@@ -491,16 +505,22 @@ export default function SnConnectionRequestForm({
           <button
             type="button"
             onClick={scheduleAction}
-            disabled={isScheduling || !scheduleForm.selectedDate || !scheduleForm.selectedMessageId || !scheduleForm.selectedPeopleSearchId || (scheduleForm.useMessageB && !scheduleForm.selectedMessageBId)}
+            disabled={
+              isScheduling
+              || !scheduleForm.selectedDate
+              || !scheduleForm.selectedPeopleSearchId
+              || (!llmMode && !scheduleForm.selectedMessageId)
+              || (!llmMode && scheduleForm.useMessageB && !scheduleForm.selectedMessageBId)
+            }
             className="w-full px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           >
-            {isScheduling ? 'Scheduling…' : 'Schedule Connection Request'}
+            {isScheduling ? 'Scheduling…' : llmMode ? 'Schedule LLM Outreach' : 'Schedule Connection Request'}
           </button>
         </div>
       )}
 
       {/* ── Message tab ───────────────────────────────────────────────────── */}
-      {activeTab === 'message' && (
+      {!llmMode && activeTab === 'message' && (
         <Message mediaAccountId={mediaAccountId} onMessageSaved={loadSavedMessages} />
       )}
 

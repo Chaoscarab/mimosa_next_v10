@@ -31,6 +31,14 @@
       "namedRegex": "^/api/auth/(?<nxtPnextauth>.+?)(?:/)?$"
     },
     {
+      "page": "/api/llm-connection-requests/[id]",
+      "regex": "^/api/llm\\-connection\\-requests/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPid": "nxtPid"
+      },
+      "namedRegex": "^/api/llm\\-connection\\-requests/(?<nxtPid>[^/]+?)(?:/)?$"
+    },
+    {
       "page": "/api/post-engagement-searches/[id]",
       "regex": "^/api/post\\-engagement\\-searches/([^/]+?)(?:/)?$",
       "routeKeys": {
@@ -116,6 +124,12 @@
       "regex": "^/api/connection\\-requests(?:/)?$",
       "routeKeys": {},
       "namedRegex": "^/api/connection\\-requests(?:/)?$"
+    },
+    {
+      "page": "/api/llm-connection-requests",
+      "regex": "^/api/llm\\-connection\\-requests(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/llm\\-connection\\-requests(?:/)?$"
     },
     {
       "page": "/api/organization",

@@ -5,6 +5,8 @@
   "/api/auth/socket-token/route": "app/api/auth/socket-token/route.js",
   "/api/connection-messages/route": "app/api/connection-messages/route.js",
   "/api/connection-requests/route": "app/api/connection-requests/route.js",
+  "/api/llm-connection-requests/[id]/route": "app/api/llm-connection-requests/[id]/route.js",
+  "/api/llm-connection-requests/route": "app/api/llm-connection-requests/route.js",
   "/api/organization/checkout/route": "app/api/organization/checkout/route.js",
   "/api/organization/link-subscription/route": "app/api/organization/link-subscription/route.js",
   "/api/organization/members/route": "app/api/organization/members/route.js",

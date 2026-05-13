@@ -182,6 +182,24 @@ type RouteHandlerConfig<Route extends AppRouteHandlerRoutes = AppRouteHandlerRou
   type __Unused = __Check
 }
 
+// Validate ../../app/api/llm-connection-requests/[id]/route.ts
+{
+  type __IsExpected<Specific extends RouteHandlerConfig<"/api/llm-connection-requests/[id]">> = Specific
+  const handler = {} as typeof import("../../app/api/llm-connection-requests/[id]/route.js")
+  type __Check = __IsExpected<typeof handler>
+  // @ts-ignore
+  type __Unused = __Check
+}
+
+// Validate ../../app/api/llm-connection-requests/route.ts
+{
+  type __IsExpected<Specific extends RouteHandlerConfig<"/api/llm-connection-requests">> = Specific
+  const handler = {} as typeof import("../../app/api/llm-connection-requests/route.js")
+  type __Check = __IsExpected<typeof handler>
+  // @ts-ignore
+  type __Unused = __Check
+}
+
 // Validate ../../app/api/organization/checkout/route.ts
 {
   type __IsExpected<Specific extends RouteHandlerConfig<"/api/organization/checkout">> = Specific

@@ -1,0 +1,3 @@
+{
+  "/api/llm-connection-requests/route": "app/api/llm-connection-requests/route.js"
+}

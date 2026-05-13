@@ -52,6 +52,7 @@ interface SampleResult {
 interface ClassicConnectionRequestFormProps {
   mediaAccountId: string;
   workspaceId: string;
+  llmMode?: boolean;
   /** Called on successful action schedule */
   onScheduled?: () => void;
 }
@@ -66,6 +67,7 @@ const EMPTY_SEARCH: Record<string, unknown> = {
 export default function ClassicConnectionRequestForm({
   mediaAccountId,
   workspaceId,
+  llmMode = false,
   onScheduled,
 }: ClassicConnectionRequestFormProps) {
   const { data: session } = useSession();
@@ -120,9 +122,11 @@ export default function ClassicConnectionRequestForm({
   }, [mediaAccountId]);
 
   useEffect(() => {
-    loadSavedMessages();
+    if (!llmMode) {
+      loadSavedMessages();
+    }
     loadSavedSearches();
-  }, [loadSavedMessages, loadSavedSearches]);
+  }, [loadSavedMessages, loadSavedSearches, llmMode]);
 
   // ── Socket listener — v10 worker:event contract ──────────────────────────
   useEffect(() => {
@@ -292,18 +296,21 @@ export default function ClassicConnectionRequestForm({
 
   // ── Schedule action ──────────────────────────────────────────────────────
   const scheduleAction = async () => {
-    if (!scheduleForm.selectedDate || !scheduleForm.selectedMessageId || !scheduleForm.selectedPeopleSearchId) return;
+    if (!scheduleForm.selectedDate || !scheduleForm.selectedPeopleSearchId) return;
+    if (!llmMode && !scheduleForm.selectedMessageId) return;
+
     setIsScheduling(true);
     try {
-      const res = await fetch('/api/connection-requests', {
+      const res = await fetch(llmMode ? '/api/llm-connection-requests' : '/api/connection-requests', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          mediaAccountId,
           peopleSearchId: scheduleForm.selectedPeopleSearchId,
-          connectionMessageId: scheduleForm.selectedMessageId,
           scheduledDate: new Date(scheduleForm.selectedDate).toISOString(),
           isActive: true,
           searchType: 'classic',
+          ...(llmMode ? {} : { connectionMessageId: scheduleForm.selectedMessageId }),
         }),
       });
       if (res.ok) {
@@ -325,7 +332,7 @@ export default function ClassicConnectionRequestForm({
     <div className="text-sm">
       {/* Tab bar */}
       <div className="flex border-b border-gray-200 dark:border-gray-600 mb-4">
-        {(['schedule', 'message', 'peopleSearch'] as ActiveTab[]).map((tab) => (
+        {((llmMode ? ['schedule', 'peopleSearch'] : ['schedule', 'message', 'peopleSearch']) as ActiveTab[]).map((tab) => (
           <button
             key={tab}
             type="button"
@@ -364,22 +371,23 @@ export default function ClassicConnectionRequestForm({
             </select>
           </div>
 
-          {/* Message picker */}
-          <div>
-            <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
-              Connection Message <span className="text-red-500">*</span>
-            </label>
-            <select
-              value={scheduleForm.selectedMessageId}
-              onChange={(e) => setScheduleForm((p) => ({ ...p, selectedMessageId: e.target.value }))}
-              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-            >
-              <option value="">Select a message template…</option>
-              {savedMessages.map((m) => (
-                <option key={m.id} value={m.id}>{m.name} ({m.wordCount} words)</option>
-              ))}
-            </select>
-          </div>
+          {!llmMode && (
+            <div>
+              <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
+                Connection Message <span className="text-red-500">*</span>
+              </label>
+              <select
+                value={scheduleForm.selectedMessageId}
+                onChange={(e) => setScheduleForm((p) => ({ ...p, selectedMessageId: e.target.value }))}
+                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              >
+                <option value="">Select a message template…</option>
+                {savedMessages.map((m) => (
+                  <option key={m.id} value={m.id}>{m.name} ({m.wordCount} words)</option>
+                ))}
+              </select>
+            </div>
+          )}
 
           {/* Date */}
           <div>
@@ -398,16 +406,16 @@ export default function ClassicConnectionRequestForm({
           <button
             type="button"
             onClick={scheduleAction}
-            disabled={isScheduling || !scheduleForm.selectedDate || !scheduleForm.selectedMessageId || !scheduleForm.selectedPeopleSearchId}
+            disabled={isScheduling || !scheduleForm.selectedDate || !scheduleForm.selectedPeopleSearchId || (!llmMode && !scheduleForm.selectedMessageId)}
             className="w-full px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           >
-            {isScheduling ? 'Scheduling…' : 'Schedule Connection Request'}
+            {isScheduling ? 'Scheduling…' : llmMode ? 'Schedule LLM Outreach' : 'Schedule Connection Request'}
           </button>
         </div>
       )}
 
       {/* ── Message tab ───────────────────────────────────────────────────── */}
-      {activeTab === 'message' && (
+      {!llmMode && activeTab === 'message' && (
         <Message mediaAccountId={mediaAccountId} onMessageSaved={loadSavedMessages} />
       )}
 
