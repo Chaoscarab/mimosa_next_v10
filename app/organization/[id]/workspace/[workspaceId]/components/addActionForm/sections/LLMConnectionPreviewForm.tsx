@@ -83,6 +83,11 @@ export default function LLMConnectionPreviewForm({
   const [isGenerating, setIsGenerating] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [preview, setPreview] = useState<PreviewResultData | null>(null);
+  const [showCreateForm, setShowCreateForm] = useState(false);
+  const [newSearchName, setNewSearchName] = useState('');
+  const [newSearchKeywords, setNewSearchKeywords] = useState('');
+  const [creating, setCreating] = useState(false);
+  const [createError, setCreateError] = useState<string | null>(null);
 
   const loadSavedSearches = useCallback(async () => {
     setLoadingSearches(true);
@@ -112,8 +117,47 @@ export default function LLMConnectionPreviewForm({
   useEffect(() => {
     setSelectedSearchId('');
     setPreview(null);
+    setShowCreateForm(false);
+    setCreateError(null);
     loadSavedSearches();
   }, [loadSavedSearches]);
+
+  const handleCreateSearch = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setCreating(true);
+    setCreateError(null);
+    try {
+      const endpoint = searchType === 'sn'
+        ? '/api/sn-people-searches'
+        : '/api/c-people-searches';
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          mediaAccountId,
+          name: newSearchName,
+          keywords: newSearchKeywords,
+        }),
+      });
+
+      if (!res.ok) {
+        const err = await res.json();
+        throw new Error(err.error || 'Failed to create search');
+      }
+
+      const created = await res.json();
+      setSavedSearches((prev) => [created, ...prev]);
+      setSelectedSearchId(created.id);
+      setShowCreateForm(false);
+      setNewSearchName('');
+      setNewSearchKeywords('');
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'Failed to create search';
+      setCreateError(message);
+    } finally {
+      setCreating(false);
+    }
+  };
 
   useEffect(() => {
     if (!socket) return;
@@ -252,6 +296,44 @@ export default function LLMConnectionPreviewForm({
             </option>
           ))}
         </select>
+        <div className="mt-2">
+          <button
+            type="button"
+            className="text-xs text-blue-600 underline dark:text-blue-400"
+            onClick={() => setShowCreateForm((v) => !v)}
+          >
+            {showCreateForm ? 'Cancel' : `Create new ${searchType === 'sn' ? 'Sales Navigator' : 'Classic'} search`}
+          </button>
+        </div>
+        {showCreateForm && (
+          <form onSubmit={handleCreateSearch} className="mt-2 space-y-2 rounded border border-gray-200 bg-gray-50 p-3 dark:border-gray-600 dark:bg-gray-800/40">
+            <div>
+              <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">Name</label>
+              <input
+                className="w-full rounded border border-gray-300 px-2 py-1 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                value={newSearchName}
+                onChange={e => setNewSearchName(e.target.value)}
+                required
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">Keywords</label>
+              <input
+                className="w-full rounded border border-gray-300 px-2 py-1 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                value={newSearchKeywords}
+                onChange={e => setNewSearchKeywords(e.target.value)}
+              />
+            </div>
+            {createError && <div className="text-xs text-red-600 dark:text-red-400">{createError}</div>}
+            <button
+              type="submit"
+              className="rounded bg-blue-600 px-3 py-1 text-xs font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+              disabled={creating || !newSearchName}
+            >
+              {creating ? 'Creating…' : 'Create Search'}
+            </button>
+          </form>
+        )}
       </div>
 
       <div className="rounded-lg border border-gray-200 bg-gray-50 p-3 text-xs text-gray-600 dark:border-gray-600 dark:bg-gray-700/30 dark:text-gray-300">
