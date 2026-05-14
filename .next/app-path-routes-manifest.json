@@ -3,6 +3,8 @@
   "/_not-found/page": "/_not-found",
   "/api/auth/[...nextauth]/route": "/api/auth/[...nextauth]",
   "/api/auth/socket-token/route": "/api/auth/socket-token",
+  "/api/c-people-searches/[id]/route": "/api/c-people-searches/[id]",
+  "/api/c-people-searches/route": "/api/c-people-searches",
   "/api/connection-messages/route": "/api/connection-messages",
   "/api/connection-requests/route": "/api/connection-requests",
   "/api/llm-connection-requests/[id]/route": "/api/llm-connection-requests/[id]",

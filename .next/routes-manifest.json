@@ -31,6 +31,14 @@
       "namedRegex": "^/api/auth/(?<nxtPnextauth>.+?)(?:/)?$"
     },
     {
+      "page": "/api/c-people-searches/[id]",
+      "regex": "^/api/c\\-people\\-searches/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPid": "nxtPid"
+      },
+      "namedRegex": "^/api/c\\-people\\-searches/(?<nxtPid>[^/]+?)(?:/)?$"
+    },
+    {
       "page": "/api/llm-connection-requests/[id]",
       "regex": "^/api/llm\\-connection\\-requests/([^/]+?)(?:/)?$",
       "routeKeys": {
@@ -112,6 +120,12 @@
       "regex": "^/api/auth/socket\\-token(?:/)?$",
       "routeKeys": {},
       "namedRegex": "^/api/auth/socket\\-token(?:/)?$"
+    },
+    {
+      "page": "/api/c-people-searches",
+      "regex": "^/api/c\\-people\\-searches(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/c\\-people\\-searches(?:/)?$"
     },
     {
       "page": "/api/connection-messages",

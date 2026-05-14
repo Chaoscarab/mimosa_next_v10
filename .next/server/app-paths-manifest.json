@@ -3,6 +3,8 @@
   "/_not-found/page": "app/_not-found/page.js",
   "/api/auth/[...nextauth]/route": "app/api/auth/[...nextauth]/route.js",
   "/api/auth/socket-token/route": "app/api/auth/socket-token/route.js",
+  "/api/c-people-searches/[id]/route": "app/api/c-people-searches/[id]/route.js",
+  "/api/c-people-searches/route": "app/api/c-people-searches/route.js",
   "/api/connection-messages/route": "app/api/connection-messages/route.js",
   "/api/connection-requests/route": "app/api/connection-requests/route.js",
   "/api/llm-connection-requests/[id]/route": "app/api/llm-connection-requests/[id]/route.js",

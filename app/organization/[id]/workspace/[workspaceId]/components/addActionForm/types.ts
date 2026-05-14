@@ -5,6 +5,7 @@ export type ActionType =
   | 'snconnection'
   | 'snllmconnection'
   | 'classicllmconnection'
+  | 'previewllmconnection'
   | 'connection'
   | 'testaction'
   | 'invitetest'

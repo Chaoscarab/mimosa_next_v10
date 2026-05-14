@@ -10,6 +10,7 @@ import TestActionForm from './sections/TestActionForm';
 import InviteTestForm from './sections/InviteTestForm';
 import SnConnectionRequestForm from './sections/SnConnectionRequestForm';
 import ClassicConnectionRequestForm from './sections/ClassicConnectionRequestForm';
+import LLMConnectionPreviewForm from './sections/LLMConnectionPreviewForm';
 import PostEngagementForm from './sections/PostEngagementForm';
 import TestCommentGenerationForm from './sections/TestCommentGenerationForm';
 
@@ -290,6 +291,13 @@ export default function AddActionForm({
               />
             )}
 
+            {actionType === 'previewllmconnection' && (
+              <LLMConnectionPreviewForm
+                mediaAccountId={accountId}
+                workspaceId={workspaceId}
+              />
+            )}
+
             {/* Section: Post Engagement */}
             {actionType === 'postengagement' && (
               <PostEngagementForm
@@ -330,7 +338,7 @@ export default function AddActionForm({
               </button>
 
               {/* InviteTest, SnConnection, PostEngagement, and TestComment manage their own submit — hide the shared button */}
-              {actionType !== 'invitetest' && actionType !== 'snconnection' && actionType !== 'snllmconnection' && actionType !== 'classicllmconnection' && actionType !== 'postengagement' && actionType !== 'testcomment' && (
+              {actionType !== 'invitetest' && actionType !== 'snconnection' && actionType !== 'snllmconnection' && actionType !== 'classicllmconnection' && actionType !== 'previewllmconnection' && actionType !== 'postengagement' && actionType !== 'testcomment' && (
                 <button
                   type="submit"
                   disabled={submitting || postSubmitDisabled}
