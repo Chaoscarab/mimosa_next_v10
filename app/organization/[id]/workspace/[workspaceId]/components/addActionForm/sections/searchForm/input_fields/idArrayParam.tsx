@@ -28,6 +28,7 @@ const IdArrayParam: React.FC<IdArrayParamProps> = ({
 }) => {
   const [inputValue, setInputValue] = useState('');
   const [selectingIds, setSelectingIds] = useState(false);
+  const [lookupKeyword, setLookupKeyword] = useState('');
 
   const addManual = (inputString: string) => {
     if (!inputString) return;
@@ -47,6 +48,7 @@ const IdArrayParam: React.FC<IdArrayParamProps> = ({
     const merged = [...value, ...selectedIds.filter(item => !existing.has(item.id))];
     onChange(merged);
     setSelectingIds(false);
+    setLookupKeyword('');
   };
 
   return (
@@ -69,6 +71,9 @@ const IdArrayParam: React.FC<IdArrayParamProps> = ({
             type="button"
             onClick={() => {
               if (needs_id) {
+                const keyword = inputValue.trim();
+                if (!keyword) return;
+                setLookupKeyword(keyword);
                 setSelectingIds(true);
               } else {
                 addManual(inputValue);
@@ -82,7 +87,7 @@ const IdArrayParam: React.FC<IdArrayParamProps> = ({
 
         {needs_id && selectingIds && mediaAccountId && workspaceId && userId && (
           <IdResultSelector
-            keyword={inputValue}
+            keyword={lookupKeyword}
             type="include"
             updateState={(items, _type) => updateFromSearch(items)}
             parameterType={needs_id}

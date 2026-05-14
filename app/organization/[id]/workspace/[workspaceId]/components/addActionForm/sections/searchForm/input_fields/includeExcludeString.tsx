@@ -43,6 +43,8 @@ const IncludeExcludeString: React.FC<MyCustomInputProps> = ({ label, value, onCh
     const [includeExclude, setIncludeExclude] = useState<{include: idObject[], exclude: idObject[]}>({include:[], exclude: []})
     const [inputValue, setInputValue] = useState('');
     const [selectingIds, setSelectingIds] = useState(false);
+    const [lookupKeyword, setLookupKeyword] = useState('');
+    const [lookupType, setLookupType] = useState<'include' | 'exclude'>('include');
    // console.log(needs_id)
 
   const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -124,6 +126,7 @@ const IncludeExcludeString: React.FC<MyCustomInputProps> = ({ label, value, onCh
         setIncludeExclude(updatedState);
         onChange(updatedState);
         setSelectingIds(false)
+        setLookupKeyword('')
     }
 
 
@@ -165,6 +168,10 @@ const IncludeExcludeString: React.FC<MyCustomInputProps> = ({ label, value, onCh
         type="button"
         onClick={() => {
             if (needs_id) {
+                const keyword = inputValue.trim();
+                if (!keyword) return;
+                setLookupKeyword(keyword);
+                setLookupType('include');
                 setSelectingIds(true);
             } else {
                 updateState('include', inputValue);
@@ -176,8 +183,8 @@ const IncludeExcludeString: React.FC<MyCustomInputProps> = ({ label, value, onCh
     </Button>
     {needs_id && selectingIds && mediaAccountId && workspaceId && userId && (
         <IdResultSelector 
-            keyword={inputValue} 
-            type="include" 
+            keyword={lookupKeyword} 
+            type={lookupType} 
             updateState={updateIDs} 
             parameterType={needs_id}
             mediaAccountId={mediaAccountId}
@@ -200,6 +207,10 @@ const IncludeExcludeString: React.FC<MyCustomInputProps> = ({ label, value, onCh
         type="button"
         onClick={() => {
             if (needs_id) {
+                const keyword = inputValue.trim();
+                if (!keyword) return;
+                setLookupKeyword(keyword);
+                setLookupType('exclude');
                 setSelectingIds(true);
             } else {
                 updateState('exclude', inputValue);
@@ -211,10 +222,10 @@ const IncludeExcludeString: React.FC<MyCustomInputProps> = ({ label, value, onCh
     </Button>
     {needs_id && selectingIds && mediaAccountId && workspaceId && userId && (
         <IdResultSelector 
-            keyword={inputValue} 
-            type="exclude" 
+            keyword={lookupKeyword} 
+            type={lookupType} 
             updateState={updateIDs} 
-            parameterType={label}
+            parameterType={needs_id}
             mediaAccountId={mediaAccountId}
             workspaceId={workspaceId}
             userId={userId}
