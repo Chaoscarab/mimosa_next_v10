@@ -61,6 +61,35 @@ export interface MediaAccount {
   status: string;
 }
 
+export interface ListAccount {
+  id: string;
+  listCampaignId: string;
+  linkedinUrl: string;
+  sent: boolean;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface ListCampaign {
+  id: string;
+  workerId: string;
+  name: string;
+  scheduledDate: Date;
+  active: boolean;
+  createdAt: Date;
+  updatedAt: Date;
+  listAccounts: ListAccount[];
+}
+
+export interface ListCampaignOutreach {
+  id: string;
+  listCampaignId: string;
+  profileId: string;
+  sent: boolean;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
 export interface User {
   id: string;
   first_name: string;

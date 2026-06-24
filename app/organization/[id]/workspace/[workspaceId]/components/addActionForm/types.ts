@@ -11,6 +11,7 @@ export type ActionType =
   | 'invitetest'
   | 'voicecontext'
   | 'postengagement'
+  | 'listcampaign'
   | 'testcomment';
 
 // ── Socket payload shape (v10 contract) ─────────────────────────────────────
@@ -35,6 +36,14 @@ export interface MediaFileEntry {
   file: File;
   preview: string;
   type: 'image' | 'video';
+}
+
+// ── List campaign form ──────────────────────────────────────────────────────
+export interface ListCampaignFormData {
+  campaignName: string;
+  scheduledDate: string;
+  active: boolean;
+  docxFile: File | null;
 }
 
 // ── Invite test ──────────────────────────────────────────────────────────────

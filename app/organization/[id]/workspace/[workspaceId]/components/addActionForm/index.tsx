@@ -13,12 +13,14 @@ import ClassicConnectionRequestForm from './sections/ClassicConnectionRequestFor
 import LLMConnectionPreviewForm from './sections/LLMConnectionPreviewForm';
 import PostEngagementForm from './sections/PostEngagementForm';
 import TestCommentGenerationForm from './sections/TestCommentGenerationForm';
+import ListCampaignForm from './sections/ListCampaignForm';
 
 import type {
   AddActionFormProps,
   ActionType,
   PostFormData,
   MediaFileEntry,
+  ListCampaignFormData,
 } from './types';
 
 const EMPTY_POST: PostFormData = {
@@ -28,6 +30,13 @@ const EMPTY_POST: PostFormData = {
   scheduledTime: '',
   timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
   externalLink: '',
+};
+
+const EMPTY_LIST_CAMPAIGN: ListCampaignFormData = {
+  campaignName: '',
+  scheduledDate: new Date().toISOString().slice(0, 10),
+  active: true,
+  docxFile: null,
 };
 
 // ── Helper ───────────────────────────────────────────────────────────────────
@@ -60,6 +69,7 @@ export default function AddActionForm({
 
   const [actionType, setActionType] = useState<ActionType>('post');
   const [postData, setPostData] = useState<PostFormData>(EMPTY_POST);
+  const [listCampaignData, setListCampaignData] = useState<ListCampaignFormData>(EMPTY_LIST_CAMPAIGN);
   const [mediaFiles, setMediaFiles] = useState<MediaFileEntry[]>([]);
   const [submitting, setSubmitting] = useState(false);
 
@@ -68,9 +78,17 @@ export default function AddActionForm({
   const handlePostDataChange = (patch: Partial<PostFormData>) =>
     setPostData((prev) => ({ ...prev, ...patch }));
 
+  const handleListCampaignDataChange = (patch: Partial<ListCampaignFormData>) =>
+    setListCampaignData((prev) => ({ ...prev, ...patch }));
+
   const resetForm = () => {
     setActionType('post');
     setPostData(EMPTY_POST);
+    if (listCampaignData.docxFile) {
+      setListCampaignData(EMPTY_LIST_CAMPAIGN);
+    } else {
+      setListCampaignData(EMPTY_LIST_CAMPAIGN);
+    }
     // Revoke any remaining object URLs before clearing
     mediaFiles.forEach((mf) => URL.revokeObjectURL(mf.preview));
     setMediaFiles([]);
@@ -134,6 +152,34 @@ export default function AddActionForm({
         onSubmit({
           type: 'success',
           message: `LinkedIn post scheduled! Post ID: ${result.postId}`,
+          data: result,
+        });
+      } else if (actionType === 'listcampaign') {
+        if (!listCampaignData.docxFile) {
+          throw new Error('Please select a Word document to import.');
+        }
+
+        const formData = new FormData();
+        formData.append('workerId', accountId);
+        formData.append('campaignName', listCampaignData.campaignName.trim());
+        formData.append('scheduledDate', listCampaignData.scheduledDate);
+        formData.append('active', String(listCampaignData.active));
+        formData.append('file', listCampaignData.docxFile, listCampaignData.docxFile.name);
+
+        const response = await fetch('/api/list-campaigns/import', {
+          method: 'POST',
+          body: formData,
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+          throw new Error(result.error ?? `Server returned ${response.status}`);
+        }
+
+        onSubmit({
+          type: 'success',
+          message: `List campaign imported with ${result.importedCount} LinkedIn profile(s).`,
           data: result,
         });
       } else if (actionType === 'testaction') {
@@ -232,6 +278,14 @@ export default function AddActionForm({
                 mediaFiles={mediaFiles}
                 onFormChange={handlePostDataChange}
                 onMediaChange={setMediaFiles}
+              />
+            )}
+
+            {/* Section: List campaign import */}
+            {actionType === 'listcampaign' && (
+              <ListCampaignForm
+                formData={listCampaignData}
+                onFormChange={handleListCampaignDataChange}
               />
             )}
 
@@ -341,7 +395,7 @@ export default function AddActionForm({
               {actionType !== 'invitetest' && actionType !== 'snconnection' && actionType !== 'snllmconnection' && actionType !== 'classicllmconnection' && actionType !== 'previewllmconnection' && actionType !== 'postengagement' && actionType !== 'testcomment' && (
                 <button
                   type="submit"
-                  disabled={submitting || postSubmitDisabled}
+                  disabled={submitting || postSubmitDisabled || (actionType === 'listcampaign' && !listCampaignData.docxFile)}
                   className="px-4 py-2 text-sm font-medium text-white bg-blue-600 border border-transparent rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                 >
                   {submitting

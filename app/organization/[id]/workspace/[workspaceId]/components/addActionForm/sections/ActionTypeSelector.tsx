@@ -15,6 +15,7 @@ const ACTION_OPTIONS: ActionOption[] = [
   { value: 'snllmconnection',  label: 'SN LLM Outreach',         description: 'Sales Navigator outreach campaign with LLM-written invite messages' },
   { value: 'classicllmconnection', label: 'Classic LLM Outreach', description: 'Classic people search outreach for non-Sales Navigator accounts with LLM-written messages' },
   { value: 'previewllmconnection', label: 'LLM Connection Preview', description: 'Generate one connection-request preview without sending it and download the result as text' },
+  { value: 'listcampaign',     label: 'List Campaign Import',    description: 'Upload a Word document with LinkedIn profiles and queue a list campaign' },
   { value: 'postengagement',   label: 'Post Engagement',         description: 'Search and engage with LinkedIn posts' },
   { value: 'testcomment',      label: 'Test Comment Generation', description: 'Test LLM voice-matched comment quality' },
 ];

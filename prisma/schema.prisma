@@ -179,6 +179,7 @@ model MediaAccount {
   cleanedCompleted               DateTime?
   incidentTrackers               IncidentTracker[]
   voiceContext                   VoiceContext?
+  listCampaigns                  ListCampaign[]
   postEngagementSearches         PostEngagementSearch[]
 
   @@index([workspaceId])
@@ -574,4 +575,52 @@ model VoiceContext {
   updatedAt          DateTime     @updatedAt
 
   @@map("voice_context")
+}
+
+model ListCampaign {
+  id              String       @id @default(cuid())
+  mediaAccount    MediaAccount @relation(fields: [workerId], references: [id], onDelete: Cascade)
+  workerId        String
+  name            String
+  scheduledDate   DateTime
+  active          Boolean      @default(true)
+  listAccounts    ListAccount[]
+  outreachEntries ListCampaignOutreach[]
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  @@index([workerId])
+  @@index([scheduledDate])
+  @@index([active])
+  @@map("list_campaign")
+}
+
+model ListAccount {
+  id               String       @id @default(cuid())
+  listCampaign     ListCampaign @relation(fields: [listCampaignId], references: [id], onDelete: Cascade)
+  listCampaignId   String
+  linkedinUrl      String       @db.VarChar(2048)
+  sent             Boolean      @default(false)
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+
+  @@unique([listCampaignId, linkedinUrl])
+  @@index([listCampaignId])
+  @@index([sent])
+  @@map("list_account")
+}
+
+model ListCampaignOutreach {
+  id             String       @id @default(cuid())
+  listCampaign   ListCampaign @relation(fields: [listCampaignId], references: [id], onDelete: Cascade)
+  listCampaignId String
+  profileId      String
+  sent           Boolean      @default(false)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@unique([listCampaignId, profileId])
+  @@index([listCampaignId])
+  @@index([sent])
+  @@map("list_campaign_outreach")
 }

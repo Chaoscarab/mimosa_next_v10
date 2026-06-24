@@ -39,6 +39,14 @@
       "namedRegex": "^/api/c\\-people\\-searches/(?<nxtPid>[^/]+?)(?:/)?$"
     },
     {
+      "page": "/api/list-campaigns/[id]",
+      "regex": "^/api/list\\-campaigns/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPid": "nxtPid"
+      },
+      "namedRegex": "^/api/list\\-campaigns/(?<nxtPid>[^/]+?)(?:/)?$"
+    },
+    {
       "page": "/api/llm-connection-requests/[id]",
       "regex": "^/api/llm\\-connection\\-requests/([^/]+?)(?:/)?$",
       "routeKeys": {
@@ -138,6 +146,18 @@
       "regex": "^/api/connection\\-requests(?:/)?$",
       "routeKeys": {},
       "namedRegex": "^/api/connection\\-requests(?:/)?$"
+    },
+    {
+      "page": "/api/list-campaigns",
+      "regex": "^/api/list\\-campaigns(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/list\\-campaigns(?:/)?$"
+    },
+    {
+      "page": "/api/list-campaigns/import",
+      "regex": "^/api/list\\-campaigns/import(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/list\\-campaigns/import(?:/)?$"
     },
     {
       "page": "/api/llm-connection-requests",

@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "prebuild": "prisma generate",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
@@ -30,6 +31,7 @@
     "eslint-config-next": "16.1.6",
     "jsonwebtoken": "^9.0.2",
     "lucide-react": "^0.576.0",
+    "mammoth": "^1.12.0",
     "next": "^16.2.0",
     "next-auth": "^4.24.11",
     "pg": "^8.17.1",

@@ -200,6 +200,33 @@ type RouteHandlerConfig<Route extends AppRouteHandlerRoutes = AppRouteHandlerRou
   type __Unused = __Check
 }
 
+// Validate ../../app/api/list-campaigns/[id]/route.ts
+{
+  type __IsExpected<Specific extends RouteHandlerConfig<"/api/list-campaigns/[id]">> = Specific
+  const handler = {} as typeof import("../../app/api/list-campaigns/[id]/route.js")
+  type __Check = __IsExpected<typeof handler>
+  // @ts-ignore
+  type __Unused = __Check
+}
+
+// Validate ../../app/api/list-campaigns/import/route.ts
+{
+  type __IsExpected<Specific extends RouteHandlerConfig<"/api/list-campaigns/import">> = Specific
+  const handler = {} as typeof import("../../app/api/list-campaigns/import/route.js")
+  type __Check = __IsExpected<typeof handler>
+  // @ts-ignore
+  type __Unused = __Check
+}
+
+// Validate ../../app/api/list-campaigns/route.ts
+{
+  type __IsExpected<Specific extends RouteHandlerConfig<"/api/list-campaigns">> = Specific
+  const handler = {} as typeof import("../../app/api/list-campaigns/route.js")
+  type __Check = __IsExpected<typeof handler>
+  // @ts-ignore
+  type __Unused = __Check
+}
+
 // Validate ../../app/api/llm-connection-requests/[id]/route.ts
 {
   type __IsExpected<Specific extends RouteHandlerConfig<"/api/llm-connection-requests/[id]">> = Specific

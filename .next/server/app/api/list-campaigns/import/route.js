@@ -1,0 +1,10 @@
+var R=require("../../../../chunks/[turbopack]_runtime.js")("server/app/api/list-campaigns/import/route.js")
+R.c("server/chunks/[root-of-the-server]__0sgaol~._.js")
+R.c("server/chunks/[root-of-the-server]__13~sq24._.js")
+R.c("server/chunks/_0v8w_mk._.js")
+R.c("server/chunks/_0o4zsob._.js")
+R.c("server/chunks/_0_oyov_._.js")
+R.c("server/chunks/node_modules_next_11synfn._.js")
+R.c("server/chunks/_next-internal_server_app_api_list-campaigns_import_route_actions_0dxg0-4.js")
+R.m(3310)
+module.exports=R.m(3310).exports

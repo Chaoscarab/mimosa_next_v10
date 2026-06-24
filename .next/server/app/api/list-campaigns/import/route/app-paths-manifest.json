@@ -1,0 +1,3 @@
+{
+  "/api/list-campaigns/import/route": "app/api/list-campaigns/import/route.js"
+}
