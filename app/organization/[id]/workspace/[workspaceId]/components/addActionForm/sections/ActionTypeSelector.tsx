@@ -11,6 +11,7 @@ interface ActionOption {
 
 const ACTION_OPTIONS: ActionOption[] = [
   { value: 'post',             label: 'Create Post',             description: 'Schedule a social media post' },
+  { value: 'listcampaigncreate', label: 'Create Task (List Campaign)', description: 'Upload a Word document, extract LinkedIn profile URLs, and save them to the list campaign queue' },
   { value: 'snconnection',     label: 'SN Connection Request',   description: 'Sales Navigator targeted LinkedIn connection campaign' },
   { value: 'snllmconnection',  label: 'SN LLM Outreach',         description: 'Sales Navigator outreach campaign with LLM-written invite messages' },
   { value: 'classicllmconnection', label: 'Classic LLM Outreach', description: 'Classic people search outreach for non-Sales Navigator accounts with LLM-written messages' },

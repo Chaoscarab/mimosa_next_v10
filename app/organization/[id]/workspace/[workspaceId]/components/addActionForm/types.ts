@@ -2,6 +2,7 @@
 
 export type ActionType =
   | 'post'
+  | 'listcampaigncreate'
   | 'snconnection'
   | 'snllmconnection'
   | 'classicllmconnection'

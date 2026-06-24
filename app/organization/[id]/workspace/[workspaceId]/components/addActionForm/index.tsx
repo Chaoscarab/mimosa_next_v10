@@ -154,7 +154,7 @@ export default function AddActionForm({
           message: `LinkedIn post scheduled! Post ID: ${result.postId}`,
           data: result,
         });
-      } else if (actionType === 'listcampaign') {
+      } else if (actionType === 'listcampaign' || actionType === 'listcampaigncreate') {
         if (!listCampaignData.docxFile) {
           throw new Error('Please select a Word document to import.');
         }
@@ -282,7 +282,7 @@ export default function AddActionForm({
             )}
 
             {/* Section: List campaign import */}
-            {actionType === 'listcampaign' && (
+            {(actionType === 'listcampaign' || actionType === 'listcampaigncreate') && (
               <ListCampaignForm
                 formData={listCampaignData}
                 onFormChange={handleListCampaignDataChange}
@@ -395,13 +395,15 @@ export default function AddActionForm({
               {actionType !== 'invitetest' && actionType !== 'snconnection' && actionType !== 'snllmconnection' && actionType !== 'classicllmconnection' && actionType !== 'previewllmconnection' && actionType !== 'postengagement' && actionType !== 'testcomment' && (
                 <button
                   type="submit"
-                  disabled={submitting || postSubmitDisabled || (actionType === 'listcampaign' && !listCampaignData.docxFile)}
+                  disabled={submitting || postSubmitDisabled || ((actionType === 'listcampaign' || actionType === 'listcampaigncreate') && !listCampaignData.docxFile)}
                   className="px-4 py-2 text-sm font-medium text-white bg-blue-600 border border-transparent rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                 >
                   {submitting
                     ? 'Submitting…'
                     : actionType === 'testaction'
                     ? 'Create Test Action'
+                    : actionType === 'listcampaigncreate'
+                    ? 'Create Task'
                     : 'Schedule Action'}
                 </button>
               )}
