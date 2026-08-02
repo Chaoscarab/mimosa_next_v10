@@ -90,6 +90,8 @@ const taskTypeLabels: Record<string, string> = {
   LINKEDIN_CREATE_POST: 'Create Post',
   LINKEDIN_GET_SEARCH_PARAMS: 'LinkedIn Search',
   LINKEDIN_SALES_NAVIGATOR_SEARCH: 'SN Search',
+  LIST_CAMPAIGN_POST_SEARCH: 'Document Upload Post Search',
+  LIST_CAMPAIGN_CONNECTION_REQUEST: 'Commented Profile Connection Requests',
   long_sleep: 'Sleep',
   short_sleep: 'Short Sleep',
   wake_up: 'Wake Up',

@@ -1,1 +1,1 @@
-{"version":3,"sources":["../../../../.next-internal/server/app/terms/page/actions.js%20%28server%20actions%20loader%29"],"sourcesContent":["export {logout as '00a15ab797490d839554a262fd4f1fa2b99afc9d5f'} from 'ACTIONS_MODULE0'\n"],"names":[],"mappings":"6xBAAA,IAAA,EAAA,EAAA,CAAA,CAAA"}
+{"version":3,"sources":["../../../../.next-internal/server/app/terms/page/actions.js%20%28server%20actions%20loader%29"],"sourcesContent":["export {logout as '000c8f9a61dcb3e9b4c8941734acf35c393c64a43a'} from 'ACTIONS_MODULE0'\n"],"names":[],"mappings":"6xBAAA,IAAA,EAAA,EAAA,CAAA,CAAA"}

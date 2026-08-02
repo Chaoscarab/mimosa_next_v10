@@ -177,6 +177,35 @@ export default function AddActionForm({
           throw new Error(result.error ?? `Server returned ${response.status}`);
         }
 
+        // A campaign that is already due must reach the running worker now, not at the next daily restart.
+        const now = new Date();
+        const localToday = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+        if (!listCampaignData.scheduledDate || listCampaignData.scheduledDate <= localToday) {
+          try {
+            const token = await getServicesToken({ workspaceId, accountId, accountProvider });
+            const servicesUrl =
+              process.env.NEXT_PUBLIC_SERVICES_URL ?? 'https://services.mimosamessenger.com';
+            await fetch(`${servicesUrl}/api/worker/notify`, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${token}`,
+                'X-API-Key': token,
+                'X-Workspace-Id': workspaceId,
+              },
+              body: JSON.stringify({
+                mediaAccountId: accountId,
+                action: 'create',
+                form: 'campaign',
+                campaignType: 'list_campaign',
+                formId: result.campaign?.id,
+              }),
+            });
+          } catch (notifyError) {
+            console.error('List campaign imported but worker notification failed', notifyError);
+          }
+        }
+
         onSubmit({
           type: 'success',
           message: `List campaign imported with ${result.importedCount} LinkedIn profile(s).`,
